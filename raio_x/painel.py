@@ -87,6 +87,11 @@ def caso_conferido(doc: dict | None, das) -> dict | None:
     return next((c for c in doc["casos"] if (Decimal(c["p_cbs_sn"]), Decimal(c["p_ibs_sn"])) == alvo), None)
 
 
+def _celula(texto) -> str:
+    """Escapa `|` e quebra de linha para o nome não partir a tabela Markdown do dossiê."""
+    return " ".join(str(texto).split()).replace("|", "\\|")
+
+
 def gerar_dossie_contador(clientes: list[Cliente], folha12, ano: int, t, r, k=0,
                           reducao_30: bool = False, achadas: list = (),
                           perfil: str | None = None) -> str:
@@ -150,7 +155,7 @@ def gerar_dossie_contador(clientes: list[Cliente], folha12, ano: int, t, r, k=0,
     ]
     for c in tabela_clientes(res, cred):
         linhas.append(
-            f"| {c['Cliente']} | {c['Aproveita crédito']} | {brl(c['Preço hoje'])} | "
+            f"| {_celula(c['Cliente'])} | {c['Aproveita crédito']} | {brl(c['Preço hoje'])} | "
             f"{brl(c['Preço por fora (sem o imposto)'])} | {brl(c[DIFERENCA])} | {brl(c['Custo do cliente muda'])} |"
         )
 

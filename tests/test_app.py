@@ -210,3 +210,14 @@ def test_upload_xml_com_sugestao_de_cnpj_na_tela(monkeypatch):
     # Com todos os PJs pré-classificados, a tela calcula direto sem travar no aviso de campo faltando.
     assert "Preço a manter" in [m.label for m in at.metric]
     assert not any("Informe o regime" in w.value for w in at.warning)
+
+
+def test_dossie_escapa_barra_vertical_no_nome_do_cliente():
+    from decimal import Decimal
+    from raio_x.modelo import Cliente
+    ts = t_por_ano("0.27", False)
+    clientes = [Cliente("Silva | Souza\nLtda", Decimal(100_000), True), Cliente("Outro", Decimal(50_000), False)]
+    md = gerar_dossie_contador(clientes, 30_000, 2027, ts[2027], 0)
+    linha = next(l for l in md.splitlines() if "Silva" in l)
+    assert "Silva \\| Souza Ltda" in linha
+    assert linha.replace("\\|", "").count("|") == 7
