@@ -27,6 +27,14 @@ Existing calculators compare tax regimes for the company as a whole. **Raio-X da
 
 > Simulação educativa com dados sintéticos: não substitui a análise de um contador.
 
+## Avalie em 2 minutos
+
+1. Abra a [demo](https://raio-x-carteira.streamlit.app). Ela já carrega o perfil Designer, e o veredito está no topo.
+2. Mova o controle **"Quanto do seu preço você consegue manter"** até 60%: o veredito vira, porque passa dos 57% de "Preço a manter".
+3. Role até **"Cliente a cliente"**: azul é cliente que rende se ela recolher por fora, vermelho é cliente que custa.
+4. Abra **"Auditoria do verificador numérico"**: estão ali os números que a IA recebeu, com os clientes trocados por C1, C2…, e cada número que o texto dela cita, conferido contra o cálculo.
+5. Clique em **"Baixar dossiê para o contador"** e, no fim da página, abra **"Conferir no motor oficial da Receita"**.
+
 ## O problema
 
 A partir de 2027, quem contrata um prestador do Simples Nacional só aproveita como crédito a parte de IBS/CBS que está dentro do DAS, uma fatia pequena. Para dar crédito cheio ao cliente, o prestador pode recolher IBS/CBS por fora, pelo regime regular, sem sair do Simples. Só que aí ele paga mais imposto. A opção é semestral, e quem já optou para o 1º semestre de 2027 pode cancelar até **20/12/2026**.
