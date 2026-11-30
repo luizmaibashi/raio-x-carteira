@@ -74,6 +74,8 @@ A carteira entra de três formas: exemplo pronto, CSV ou os XMLs das notas fisca
 
 ## Arquitetura
 
+Diagramas do fluxo de dados, dos módulos, das fronteiras de confiança e da sequência de um clique, cada um traduzido para o negócio: [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md).
+
 | Módulo | O que faz |
 |---|---|
 | `scripts/gerar_anexos.py` → `dados/anexos_simples.json` | Tabelas do Simples (faixas e partilha de 2027 a 2033) extraídas do texto oficial |
