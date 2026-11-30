@@ -85,3 +85,92 @@ def caso_conferido(doc: dict | None, das) -> dict | None:
     q = Decimal("0.0001")
     alvo = (das.p_cbs_sn.quantize(q, ROUND_HALF_UP), das.p_ibs_sn.quantize(q, ROUND_HALF_UP))
     return next((c for c in doc["casos"] if (Decimal(c["p_cbs_sn"]), Decimal(c["p_ibs_sn"])) == alvo), None)
+
+
+def _celula(texto) -> str:
+    """Escapa `|` e quebra de linha para o nome não partir a tabela Markdown do dossiê."""
+    return " ".join(str(texto).split()).replace("|", "\\|")
+
+
+def gerar_dossie_contador(clientes: list[Cliente], folha12, ano: int, t, r, k=0,
+                          reducao_30: bool = False, achadas: list = (),
+                          perfil: str | None = None) -> str:
+    """Gera dossiê determinístico em Markdown para enviar ao contador (zero número de LLM)."""
+    from raio_x.das import calcular
+    from raio_x.modelo import poder_de_preco_indiferenca
+
+    rbt12 = sum((c.valor for c in clientes), Decimal(0))
+    das = calcular(rbt12, folha12, ano)
+    res = avaliar_carteira(clientes, folha12, ano, t, r, k)
+    r_virada = poder_de_preco_indiferenca(clientes, folha12, ano, t, k)
+    ganho = res.prestador_h - res.prestador_s
+    s = res.indiferenca_peso_com_credito
+    cred = {c.nome: c.cred for c in clientes}
+    oficial = "referência oficial TCU (P13)" if ano == 2027 else "cenário simulado de transição (P01)"
+
+    if ganho > 0:
+        veredito = f"**Recolher IBS/CBS por fora** rende **{brl(ganho)} a mais por ano** que o Simples puro."
+    elif ganho < 0:
+        veredito = f"**Permanecer no Simples puro** preserva **{brl(-ganho)} por ano** em relação a recolher por fora."
+    else:
+        veredito = "**Empate** entre Simples puro e IBS/CBS por fora neste cenário."
+
+    g0 = avaliar_carteira(clientes, folha12, ano, t, 0, k)   # mesma regra do "já compensa" da tela
+    virada_txt = ("já compensa mantendo 0%" if g0.prestador_h >= g0.prestador_s
+                  else (pct(r_virada, 0) if r_virada is not None else "não compensa nem mantendo 100%"))
+    titulo_perfil = f" ({perfil})" if perfil else ""
+    linhas = [
+        f"# Raio-X da Carteira{titulo_perfil}: {ano}",
+        "",
+        "> Simulação educativa determinística para revisão com o contador. Não substitui apuração contábil nem análise contratual.",
+        "",
+        "## 1. Resumo da decisão",
+        f"- **Veredito ({ano}, mantendo {pct(r, 0)} do preço):** {veredito}",
+        f"- **Líquido anual no Simples puro (S):** {brl(res.prestador_s)}",
+        f"- **Líquido anual com IBS/CBS por fora (H):** {brl(res.prestador_h)} (diferença: {brl(ganho)})",
+        f"- **Receita de clientes com crédito:** {pct(1 - res.peso_sem_credito, 1)}"
+        + (f" (mínimo para empatar neste cenário: {pct(s, 1)})" if s is not None else ""),
+        f"- **Preço mínimo a manter para a troca empatar (r*):** {virada_txt}",
+    ]
+    if ano == 2027:
+        linhas.append(
+            "- **Prazo regulatório (P03):** quem optou antecipadamente por recolher IBS/CBS por fora no "
+            "1º semestre de 2027 pode cancelar até **20/12/2026**; próxima janela em março de 2027."
+        )
+
+    teto_txt = "; teto de 5% do ISS aplicado (P16)" if das.teto_iss_aplicado else ""
+    red_txt = " com redução de 30% para profissão regulamentada (P06/P11)" if reducao_30 else ""
+    linhas += [
+        "",
+        "## 2. Parâmetros e memória do DAS",
+        f"- **Receita bruta 12 meses (RBT12):** {brl(rbt12)}",
+        f"- **Folha + pró-labore + encargos (12 meses):** {brl(folha12)} · **Fator R:** {pct(das.fator_r, 1)} "
+        f"-> **Anexo {das.anexo}**, {das.faixa}ª faixa (P23)",
+        f"- **Alíquota efetiva do DAS (a):** {pct(res.a)} · **IBS/CBS dentro do DAS (c):** {pct(res.c, 3)}{teto_txt}",
+        f"- **IBS/CBS por fora (t em {ano}):** {pct(t)}{red_txt} ({oficial})",
+        f"- **Créditos próprios informados (K, 12 meses):** {brl(k)}",
+        "",
+        "## 3. Carteira cliente a cliente",
+        "| Cliente | Aproveita crédito | Preço hoje (12m) | Preço-base por fora | Diferença p/ prestador | Custo do cliente muda |",
+        "|---|---|---:|---:|---:|---:|",
+    ]
+    for c in tabela_clientes(res, cred):
+        linhas.append(
+            f"| {_celula(c['Cliente'])} | {c['Aproveita crédito']} | {brl(c['Preço hoje'])} | "
+            f"{brl(c['Preço por fora (sem o imposto)'])} | {brl(c[DIFERENCA])} | {brl(c['Custo do cliente muda'])} |"
+        )
+
+    if achadas:
+        linhas += ["", "## 4. Pontos de atenção para validar"]
+        for x in achadas:
+            linhas.append(f"- **{x.titulo} ({x.premissa}):** {x.texto}")
+
+    prems = ", ".join(dict.fromkeys([*das.premissas, "P01", "P04", "P05", "P13", "P17"]))
+    linhas += [
+        "",
+        "## 5. Governança do cálculo",
+        f"- Premissas legais aplicadas: {prems}.",
+        "- Todos os valores acima vêm de código determinístico (tabelas geradas do texto oficial do Senado e conferidas no motor aberto da Receita Federal).",
+        "",
+    ]
+    return "\n".join(linhas)

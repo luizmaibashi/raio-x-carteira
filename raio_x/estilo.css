@@ -8,11 +8,9 @@
   --duration-micro: 80ms;
   --duration-quick: 150ms;
   --duration-fast: 250ms;
-  --duration-very-slow: 500ms;
   --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: ease-in-out;
   --distance-medium: 12px;
-  --blur-medium: 3px;
 }
 
 /* Cores que seguem o tema escolhido no menu ⋮: o Streamlit marca o color-scheme da .stApp
@@ -45,38 +43,75 @@
 .rx-topo p.rx-apoio { font-size: 1.05rem; line-height: 1.5; color: var(--tinta-2); max-width: 62ch; margin: 0; }
 .rx-apoio b { color: var(--tinta); font-weight: 600; }
 .rx-topo p.rx-nota { font-size: 0.82rem; color: var(--tinta-3); margin: 0.9rem 0 0; }
-
-/* Texts reveal (transitions.dev): linhas sobem com blur, em escada. Só na primeira carga. */
-@keyframes rx-sobe {
-  from { opacity: 0; transform: translateY(var(--distance-medium)); filter: blur(var(--blur-medium)); }
-  to   { opacity: 1; transform: none; filter: none; }
+.rx-selos {
+  display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 0.85rem 0 0;
 }
-.rx-entra > * { animation: rx-sobe var(--duration-very-slow) var(--ease-smooth-out) both; }
-.rx-entra > *:nth-child(2) { animation-delay: calc(var(--duration-micro) * 1); }
-.rx-entra > *:nth-child(3) { animation-delay: calc(var(--duration-micro) * 2); }
-.rx-entra > *:nth-child(4) { animation-delay: calc(var(--duration-micro) * 3); }
+.rx-selos span {
+  font-size: 0.75rem; font-weight: 500; letter-spacing: 0.01em;
+  color: var(--tinta-2); background: var(--cartao);
+  border: 1px solid var(--linha); border-radius: 999px;
+  padding: 0.2rem 0.65rem;
+}
+
+/* Entrada do topo: linhas sobem em escada curta, sem desfoque, para o veredito ficar legível em ~0,3 s.
+   Só na primeira carga. */
+@keyframes rx-sobe {
+  from { opacity: 0; transform: translateY(var(--distance-medium)); }
+  to   { opacity: 1; transform: none; }
+}
+.rx-entra > * { animation: rx-sobe var(--duration-fast) var(--ease-smooth-out) both; }
+.rx-entra > *:nth-child(2) { animation-delay: calc(var(--duration-stagger) * 1); }
+.rx-entra > *:nth-child(3) { animation-delay: calc(var(--duration-stagger) * 2); }
+.rx-entra > *:nth-child(4) { animation-delay: calc(var(--duration-stagger) * 3); }
+.rx-entra > *:nth-child(5) { animation-delay: calc(var(--duration-stagger) * 4); }
 
 /* ---------------------------------------------------------------- seções */
 .rx-secao { margin: 2rem 0 0.25rem; }
 .rx-secao h3 { font-size: 1.15rem; font-weight: 600; letter-spacing: -0.01em; margin: 0; padding: 0; color: var(--tinta); }
 .rx-secao p.rx-sub { font-size: 0.9rem; color: var(--tinta-3); margin: 0.2rem 0 0; }
 
-/* Cartões de métrica: borda fina, sem sombra; valor grande e compacto. */
-[data-testid="stMetric"] { background: var(--cartao); }
-[data-testid="stMetricValue"] { font-size: 1.6rem; letter-spacing: -0.01em; }
-[data-testid="stMetricLabel"] p { color: var(--tinta-2); }
+/* Cartões de métrica: borda fina, raio contido; valor grande e compacto. */
+[data-testid="stMetric"] {
+  background: var(--cartao); border-radius: 10px; padding: 0.75rem 0.85rem;
+  transition: border-color var(--duration-quick) var(--ease-smooth-out);
+}
+/* Linha das 4 métricas: vira 2 x 2 quando o cartão ficaria estreito demais (notebook com barra lateral aberta). */
+[data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] [data-testid="stMetric"]) { flex-wrap: wrap; }
+[data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] [data-testid="stMetric"]) > [data-testid="stColumn"] {
+  min-width: 12rem;
+}
+/* Valor em R$ nunca sai cortado com reticências: encolhe com a tela e, no limite, quebra a linha. */
+[data-testid="stMetricValue"] { font-size: clamp(1.15rem, 1.45vw, 1.6rem); letter-spacing: -0.01em; font-weight: 600; }
+[data-testid="stMetricValue"] > div { white-space: normal; overflow: visible; text-overflow: clip; }
+/* Celular: 2 x 2 em vez de 4 cartões empilhados, para o resultado caber numa tela junto do veredito. */
+@media (max-width: 640px) {
+  [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] [data-testid="stMetric"]) > [data-testid="stColumn"] {
+    flex: 1 1 calc(50% - 0.5rem) !important; min-width: calc(50% - 0.5rem) !important; width: auto !important;
+  }
+  [data-testid="stMetric"] { padding: 0.6rem 0.65rem; }
+  [data-testid="stMetricValue"] { font-size: 1.1rem; }
+  [data-testid="stMetricLabel"] p { font-size: 0.8rem; white-space: normal; }
+}
+[data-testid="stMetricLabel"] p { color: var(--tinta-2); font-weight: 500; }
+
+/* Botão principal: a cor primária é a tinta do tema (clara no escuro), então o texto usa o fundo do tema. */
+.stApp [data-testid="stBaseButton-primary"],
+.stApp [data-testid="stBaseButton-primary"] p { color: light-dark(#f7f5f0, #1a1917); }
 
 /* Botões: sobem 1px no hover e afundam no clique (micro-interação curta). */
 .stButton > button, .stDownloadButton > button {
+  border-radius: 8px;
   transition: transform var(--duration-quick) var(--ease-smooth-out),
-              background-color var(--duration-quick) var(--ease-smooth-out);
+              background-color var(--duration-quick) var(--ease-smooth-out),
+              border-color var(--duration-quick) var(--ease-smooth-out);
 }
-.stButton > button:hover { transform: translateY(-1px); }
-.stButton > button:active { transform: translateY(0) scale(0.98); transition-duration: var(--duration-micro); }
+.stButton > button:hover, .stDownloadButton > button:hover { transform: translateY(-1px); }
+.stButton > button:active, .stDownloadButton > button:active { transform: translateY(0) scale(0.98); transition-duration: var(--duration-micro); }
 
-/* Expansores sem caixa pesada. */
-[data-testid="stExpander"] details { background: transparent; }
+/* Expansores: superfície limpa quando abertos, sem peso em repouso. */
+[data-testid="stExpander"] details { background: transparent; border-radius: 8px; }
+[data-testid="stExpander"] details[open] { background: var(--cartao); }
 
 @media (prefers-reduced-motion: reduce) {
-  .rx-entra > *, .stButton > button { animation: none !important; transition: none !important; }
+  .rx-entra > *, .stButton > button, .stDownloadButton > button { animation: none !important; transition: none !important; }
 }

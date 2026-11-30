@@ -22,8 +22,8 @@ def _recarregar_raio_x() -> None:
     """
     import importlib
     import sys
-    ordem = ["raio_x.das", "raio_x.modelo", "raio_x.entrada", "raio_x.painel", "raio_x.nfse", "raio_x.receita",
-             "raio_x.lacunas", "raio_x.explicacao"]
+    ordem = ["raio_x.das", "raio_x.modelo", "raio_x.entrada", "raio_x.painel", "raio_x.cnpj", "raio_x.nfse",
+             "raio_x.receita", "raio_x.lacunas", "raio_x.explicacao"]
     carregados = [sys.modules[n] for n in ordem if n in sys.modules]
     if not any(getattr(m, "_mtime_raiox", None) != os.path.getmtime(m.__file__) for m in carregados):
         return
@@ -38,8 +38,10 @@ from raio_x.das import ForaDoEscopo, calcular  # noqa: E402
 from raio_x import lacunas
 from raio_x.entrada import TOMADORES_CREDITO, ErroEntrada, ler_carteira_csv, ler_linhas_csv
 from raio_x.modelo import avaliar_carteira, linha_do_tempo, poder_de_preco_indiferenca
+from raio_x.cnpj import LIMITE_CONSULTAS
 from raio_x.nfse import ErroNFSe, ler_notas
-from raio_x.painel import ANOS, DIFERENCA, brl, caso_conferido, ler_conferencia, pct, sensibilidade_r, t_por_ano, tabela_clientes
+from raio_x.painel import (ANOS, DIFERENCA, brl, caso_conferido, gerar_dossie_contador, ler_conferencia, pct,
+                           sensibilidade_r, t_por_ano, tabela_clientes)
 
 RAIZ = Path(__file__).resolve().parent
 EXEMPLOS = RAIZ / "dados" / "exemplos"
@@ -64,12 +66,19 @@ AVISO = "Protótipo do Hack Brasil 2026, só com dados sintéticos. Não é cons
 topo, area_controles, area_resultado, area_carteira = (st.container() for _ in range(4))
 
 
-def _topo(olho: str, veredito: str, apoio: str, nota: str = AVISO) -> None:
+def _topo(olho: str, veredito: str, apoio: str, nota: str = AVISO, selos: bool = False) -> None:
     """Cabeçalho. Anima só na primeira carga da sessão (entrada única, sem repetir a cada ajuste)."""
     entra = "" if st.session_state.get("_entrou") else " rx-entra"
     st.session_state._entrou = True
+    html_selos = (
+        '<div class="rx-selos">'
+        '<span>19/19 conferidos no motor da Receita</span>'
+        '<span>Zero número gerado por IA</span>'
+        '<span>CPF descartado na leitura</span>'
+        '</div>'
+    ) if selos else ""
     topo.markdown(f'<div class="rx-topo{entra}"><p class="rx-olho">{olho}</p><p class="rx-veredito" role="heading" aria-level="1">{veredito}</p>'
-                  f'<p class="rx-apoio">{apoio}</p><p class="rx-nota">{nota}</p></div>', unsafe_allow_html=True)
+                  f'<p class="rx-apoio">{apoio}</p><p class="rx-nota">{nota}</p>{html_selos}</div>', unsafe_allow_html=True)
 
 
 def _secao(onde, titulo: str, sub: str = "") -> None:
@@ -83,12 +92,20 @@ def _df_de_csv(texto: str) -> pd.DataFrame:
                          for n, v, t in ler_linhas_csv(io.StringIO(texto))])
 
 
-def _df_de_xml(arquivos) -> tuple[pd.DataFrame, str]:
-    r = ler_notas(arquivos)
+def _df_de_xml(arquivos, consultar_cnpjs: bool = False) -> tuple[pd.DataFrame, str]:
+    from raio_x import cnpj
+    consulta = cnpj.ConsultaLimitada(cnpj.consultar_cnpj) if consultar_cnpjs else None
+    r = ler_notas(arquivos, consultar_regime=consulta)
     df = pd.DataFrame([{"cliente": t.rotulo, "valor_12m": float(t.valor),
-                        "tomador": "pf" if t.tipo == "pf" else None} for t in r.tomadores])
+                        "tomador": t.regime if t.regime is not None else ("pf" if t.tipo == "pf" else None)}
+                       for t in r.tomadores])
     resumo = (f"{r.notas_lidas} notas lidas, {len(r.tomadores)} tomadores, {r.duplicadas} duplicadas ignoradas. "
               "CPFs descartados na leitura; pessoas físicas agregadas numa linha.")
+    if r.avisos:
+        resumo += " " + " ".join(r.avisos)
+    if consulta is not None and consulta.puladas:
+        resumo += (f" Limite de {consulta.limite} consultas de CNPJ atingido: {consulta.puladas} clientes PJ "
+                   "ficaram sem sugestão; preencha o regime deles na tabela.")
     return df.sort_values("valor_12m", ascending=False, ignore_index=True), resumo
 
 
@@ -118,10 +135,10 @@ with st.sidebar:
         if fonte == "Exemplo sintético":
             st.selectbox("Perfil", list(PERFIS), key="perfil", on_change=_carregar_perfil,
                          help="Três prestadores sintéticos com respostas diferentes.")
-            c1, c2 = st.columns(2)
-            if c1.button("Recarregar", width="stretch"):
+            if st.button("Recarregar perfil", width="stretch"):
                 _carregar_perfil()
-            if c2.button("Notas (XML)", width="stretch"):
+            if st.button("Carregar notas de exemplo (XML)", width="stretch",
+                         help="Carrega 5 XMLs sintéticos de NFS-e, como se fossem as suas notas emitidas."):
                 arqs = [(p.name, p.read_bytes()) for p in sorted(EXEMPLO_XML.glob("*.xml"))]
                 _carregar(*_df_de_xml(arqs))
         elif fonte == "CSV":
@@ -132,12 +149,20 @@ with st.sidebar:
                 _carregar(_df_de_csv(up.getvalue().decode("utf-8-sig")), f"{up.name} carregado.")
                 st.session_state._csv = up.file_id
         else:
+            usar_cnpj = st.checkbox(
+                "Sugerir regime pelo CNPJ público (BrasilAPI)", value=False, key="usar_cnpj",
+                help="Consulta opcao_pelo_simples uma vez por CNPJ em memória, sem gravar o documento (P04/P05)."
+            )
+            if usar_cnpj:
+                st.caption("Atenção: o CNPJ de cada cliente PJ (só o número, nunca nome ou valor) será enviado à "
+                           f"BrasilAPI, um serviço de terceiro, até {LIMITE_CONSULTAS} consultas por leitura.")
             ups = st.file_uploader("XMLs das notas emitidas (padrão nacional)", type=["xml"],
                                    accept_multiple_files=True)
-            chave = tuple(u.file_id for u in ups)
+            chave = (tuple(u.file_id for u in ups), usar_cnpj)
             if ups and st.session_state.get("_xml") != chave:
                 arquivo = "os XMLs" if len(ups) > 1 else ups[0].name
-                _carregar(*_df_de_xml([(u.name, u.getvalue()) for u in ups]))
+                with st.spinner("Lendo notas" + (" e consultando CNPJs…" if usar_cnpj else "…")):
+                    _carregar(*_df_de_xml([(u.name, u.getvalue()) for u in ups], consultar_cnpjs=usar_cnpj))
                 st.session_state._xml = chave
     except (ErroEntrada, ErroNFSe) as e:
         # C11: arquivo recusado não troca a carteira, e o resultado da carteira anterior não fica na tela como se
@@ -259,7 +284,7 @@ def _barras(df: pd.DataFrame, cat: str, val: str, horizontal: bool = False) -> a
                        minExtent=_expr(min(reserva, NOMES_ESTREITO), reserva))),
                    # Margem que cabe o valor escrito na ponta da barra ("-R$ 3.640,95"), sem passar do gráfico.
                    x=alt.X("v:Q", axis=alt.Axis(title="Diferença para você (R$)", labelExpr=EIXO_BRL,
-                                                tickCount=_expr(3, 8)),
+                                                tickCount=_expr(3, 5)),
                            scale=alt.Scale(padding=_expr(88, 90), nice=False)))
         altura, zero = 40 + 34 * len(d), _zero().encode(x="z:Q")
         barra = alt.Chart(d).mark_bar(size=18, cornerRadiusEnd=4)
@@ -291,8 +316,12 @@ def _linha(df: pd.DataFrame, r_virada) -> alt.Chart:
                                              alt.Tooltip("v:Q", title=DIFERENCA, format=",.2f")])
                + _zero().encode(y="z:Q"))
     if r_virada is not None:   # onde a decisão troca de lado (cálculo exato, modelo.poder_de_preco_indiferenca)
-        camadas += alt.Chart(pd.DataFrame({"x": [float(r_virada)]})).mark_rule(
-            color=NEUTRO, strokeDash=[4, 4]).encode(x="x:Q")
+        marca = alt.Chart(pd.DataFrame({"x": [float(r_virada)], "rot": [f"vira em {pct(r_virada, 0)}"]}))
+        perto_da_borda = float(r_virada) > 0.75   # rótulo vai para o lado de dentro do gráfico
+        camadas += (marca.mark_rule(color=NEUTRO, strokeDash=[4, 4]).encode(x="x:Q")
+                    + marca.mark_text(align="right" if perto_da_borda else "left", dx=-6 if perto_da_borda else 6,
+                                      baseline="top", fontSize=12, fontWeight=500, color=NEUTRO)
+                    .encode(x="x:Q", y=alt.value(4), text="rot:N"))
     return _estilo(camadas.properties(height=280))
 
 
@@ -305,7 +334,7 @@ def _chave_api() -> str | None:
 
 
 def _mostrar_explicacao(saida: dict, fatos, origem: str) -> None:
-    from raio_x.explicacao import numeros
+    from raio_x.explicacao import auditar, numeros
     texto = saida["resumo"] + " " + " ".join(c["argumento"] for c in saida["clientes"])
     st.markdown(saida["resumo"])
     with st.expander("Como conversar com cada cliente sobre preço"):
@@ -314,6 +343,21 @@ def _mostrar_explicacao(saida: dict, fatos, origem: str) -> None:
     autoria = "escrito por IA (Gemini), revisado à mão" if saida.get("revisado_em") else "escrito por IA (Gemini)"
     st.caption(f"Texto {autoria} {origem}. Os {len(numeros(texto))} números citados foram conferidos "
                "um a um contra o cálculo: texto com número que não existe no cálculo é descartado.")
+    rel = auditar(saida, fatos)
+    with st.expander("Auditoria do verificador numérico: o que a IA recebeu e o que foi conferido"):
+        citados_txt = ", ".join(f"`{tok}`" for tok in rel["tokens_citados"]) or "nenhum número citado"
+        mapa_txt = ", ".join(f"`{cid}` → {nome}" for cid, nome in fatos.nomes.items())
+        st.markdown(
+            f"- **Resultado da conferência:** {'aprovado' if rel['aprovado'] else 'reprovado'} "
+            f"({len(rel['divergentes'])} número(s) fora do cálculo · cenário `{rel['chave_fatos']}`).\n"
+            f"- **Números citados no texto, todos achados no cálculo:** {citados_txt}.\n"
+            f"- **Nomes trocados antes do envio à IA:** {mapa_txt} (os nomes reais não saem desta tela)."
+        )
+        if saida.get("texto_original_ia") and auditar(saida["texto_original_ia"], fatos)["aprovado"]:
+            st.caption("Saída original do Gemini antes da edição humana de estilo (também aprovada no verificador):")
+            st.markdown(f"> {saida['texto_original_ia']['resumo']}")
+        st.caption("Exatamente o que a IA recebeu: só números já calculados e clientes como C1, C2…")
+        st.json(fatos.dados, expanded=False)
 
 
 def _explicacao_ia() -> None:
@@ -338,11 +382,14 @@ def _explicacao_ia() -> None:
     if not chave:
         st.caption("A explicação por IA está gravada para os perfis de exemplo no cenário inicial (2027, 0% do "
                    "preço mantido). Mude o perfil ou volte os controles para vê-la.")
+        with st.expander("Ver o que seria enviado à IA neste cenário"):
+            st.caption(f"O que a IA receberia neste cenário (`{fatos.chave}`), com os clientes como C1 a C{len(fatos.nomes)}:")
+            st.json(fatos.dados, expanded=False)
         return
-    if st.button("Escrever explicação com IA", icon=":material/edit_note:"):
+    if st.button("Escrever explicação com IA e auditar números", icon=":material/edit_note:"):
         from google import genai
         from google.genai import errors
-        with st.spinner("Escrevendo e conferindo os números…"):
+        with st.spinner("Escrevendo no Gemini e conferindo cada número contra o cálculo…"):
             try:
                 gravadas[fatos.chave] = gerar(genai.Client(api_key=chave), fatos)
             except (ErroExplicacao, errors.APIError) as e:
@@ -380,9 +427,11 @@ if ganho < 0 and r_virada is not None:
     frase += f" Com a sua carteira, você precisaria manter pelo menos <b>{pct(r_virada, 0)}</b> do preço."
 _topo(" · ".join(x for x in ("Raio-X da Carteira", st.session_state.get("perfil_ativo"),
                                   f"{len(clientes)} clientes", str(ano)) if x), veredito, frase,
-      f"CBS + IBS por fora (t) {pct(t)}, {oficial}. {AVISO}")
+      f"CBS + IBS por fora (t) {pct(t)}, {oficial}. {AVISO}", selos=True)
 
 with area_resultado:
+    achadas = lacunas.avaliar(clientes, folha, ano, t, r, k, prazo,   # P20, P21, P09, P06
+                              t_com_reducao=t_por_ano(t33, True)[ano], reducao_marcada=reducao)
     m = st.columns(4)
     m[0].metric("No Simples puro", brl(res.prestador_s), border=True,
                 help="Quanto fica com você em 12 meses, depois do DAS.")
@@ -409,10 +458,22 @@ with area_resultado:
                     "pode ser cancelada até 20/12/2026; a próxima janela de opção abre em março de 2027.",
                     icon=":material/event:")
 
+    dossie_md = gerar_dossie_contador(
+        clientes, folha, ano, t, r, k, reducao_30=reducao,
+        achadas=achadas, perfil=st.session_state.get("perfil_ativo"),
+    )
+    st.download_button(
+        "Baixar dossiê para o contador (.md)",
+        data=dossie_md,
+        file_name=f"raio_x_carteira_{ano}.md",
+        mime="text/markdown",
+        type="primary",
+        icon=":material/description:",
+        help="Gera um resumo determinístico (memória do DAS, tabela cliente a cliente e premissas legais) pronto para enviar à sua contabilidade.",
+    )
+
     _explicacao_ia()
 
-    achadas = lacunas.avaliar(clientes, folha, ano, t, r, k, prazo,   # P20, P21, P09, P06
-                              t_com_reducao=t_por_ano(t33, True)[ano], reducao_marcada=reducao)
     if achadas:
         _secao(st, "Pontos de atenção", "O que o cálculo acima não mede e pode mudar a sua decisão.")
         for x in achadas:
