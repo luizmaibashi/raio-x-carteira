@@ -467,6 +467,7 @@ with area_resultado:
         data=dossie_md,
         file_name=f"raio_x_carteira_{ano}.md",
         mime="text/markdown",
+        type="primary",
         icon=":material/description:",
         help="Gera um resumo determinístico (memória do DAS, tabela cliente a cliente e premissas legais) pronto para enviar à sua contabilidade.",
     )
