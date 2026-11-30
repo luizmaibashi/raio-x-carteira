@@ -5,7 +5,7 @@
 Hack Brasil 2026 · trilha Pagamentos e finanças
 
 - **Demo:** https://raio-x-carteira.streamlit.app (abre com dados sintéticos, sem login e sem instalar nada)
-- **Vídeo (3 min):** _link a incluir_
+- **Vídeo (3 min):** https://youtu.be/sYTdH-x90c8
 
 > Simulação educativa com dados sintéticos: não substitui a análise de um contador.
 
