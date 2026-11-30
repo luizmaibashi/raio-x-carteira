@@ -8,11 +8,9 @@
   --duration-micro: 80ms;
   --duration-quick: 150ms;
   --duration-fast: 250ms;
-  --duration-very-slow: 500ms;
   --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: ease-in-out;
   --distance-medium: 12px;
-  --blur-medium: 3px;
 }
 
 /* Cores que seguem o tema escolhido no menu ⋮: o Streamlit marca o color-scheme da .stApp
@@ -55,16 +53,17 @@
   padding: 0.2rem 0.65rem;
 }
 
-/* Texts reveal (transitions.dev): linhas sobem com blur, em escada. Só na primeira carga. */
+/* Entrada do topo: linhas sobem em escada curta, sem desfoque, para o veredito ficar legível em ~0,3 s.
+   Só na primeira carga. */
 @keyframes rx-sobe {
-  from { opacity: 0; transform: translateY(var(--distance-medium)); filter: blur(var(--blur-medium)); }
-  to   { opacity: 1; transform: none; filter: none; }
+  from { opacity: 0; transform: translateY(var(--distance-medium)); }
+  to   { opacity: 1; transform: none; }
 }
-.rx-entra > * { animation: rx-sobe var(--duration-very-slow) var(--ease-smooth-out) both; }
-.rx-entra > *:nth-child(2) { animation-delay: calc(var(--duration-micro) * 1); }
-.rx-entra > *:nth-child(3) { animation-delay: calc(var(--duration-micro) * 2); }
-.rx-entra > *:nth-child(4) { animation-delay: calc(var(--duration-micro) * 3); }
-.rx-entra > *:nth-child(5) { animation-delay: calc(var(--duration-micro) * 4); }
+.rx-entra > * { animation: rx-sobe var(--duration-fast) var(--ease-smooth-out) both; }
+.rx-entra > *:nth-child(2) { animation-delay: calc(var(--duration-stagger) * 1); }
+.rx-entra > *:nth-child(3) { animation-delay: calc(var(--duration-stagger) * 2); }
+.rx-entra > *:nth-child(4) { animation-delay: calc(var(--duration-stagger) * 3); }
+.rx-entra > *:nth-child(5) { animation-delay: calc(var(--duration-stagger) * 4); }
 
 /* ---------------------------------------------------------------- seções */
 .rx-secao { margin: 2rem 0 0.25rem; }
