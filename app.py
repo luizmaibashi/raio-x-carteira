@@ -344,19 +344,19 @@ def _mostrar_explicacao(saida: dict, fatos, origem: str) -> None:
     st.caption(f"Texto {autoria} {origem}. Os {len(numeros(texto))} números citados foram conferidos "
                "um a um contra o cálculo: texto com número que não existe no cálculo é descartado.")
     rel = auditar(saida, fatos)
-    with st.expander("Auditoria do verificador numérico (inspecionar trava da IA)"):
+    with st.expander("Auditoria do verificador numérico: o que a IA recebeu e o que foi conferido"):
         citados_txt = ", ".join(f"`{tok}`" for tok in rel["tokens_citados"]) or "nenhum número citado"
         mapa_txt = ", ".join(f"`{cid}` → {nome}" for cid, nome in fatos.nomes.items())
         st.markdown(
-            f"- **Status do guardrail:** {'aprovado' if rel['aprovado'] else 'reprovado'} "
-            f"(`{len(rel['divergentes'])}` divergências · cenário `{rel['chave_fatos']}`).\n"
-            f"- **Tokens numéricos extraídos e validados contra os fatos:** {citados_txt}.\n"
-            f"- **Anonimização antes do envio ao LLM:** {mapa_txt} (os nomes reais ficam só localmente)."
+            f"- **Resultado da conferência:** {'aprovado' if rel['aprovado'] else 'reprovado'} "
+            f"({len(rel['divergentes'])} número(s) fora do cálculo · cenário `{rel['chave_fatos']}`).\n"
+            f"- **Números citados no texto, todos achados no cálculo:** {citados_txt}.\n"
+            f"- **Nomes trocados antes do envio à IA:** {mapa_txt} (os nomes reais não saem desta tela)."
         )
         if saida.get("texto_original_ia") and auditar(saida["texto_original_ia"], fatos)["aprovado"]:
             st.caption("Saída original do Gemini antes da edição humana de estilo (também aprovada no verificador):")
             st.markdown(f"> {saida['texto_original_ia']['resumo']}")
-        st.caption("Payload determinístico exato enviado ao modelo (somente números pré-calculados e IDs anônimos):")
+        st.caption("Exatamente o que a IA recebeu: só números já calculados e clientes como C1, C2…")
         st.json(fatos.dados, expanded=False)
 
 
@@ -383,7 +383,7 @@ def _explicacao_ia() -> None:
         st.caption("A explicação por IA está gravada para os perfis de exemplo no cenário inicial (2027, 0% do "
                    "preço mantido). Mude o perfil ou volte os controles para vê-la.")
         with st.expander("Ver o que seria enviado à IA neste cenário"):
-            st.caption(f"Payload anonimizado pronto para este cenário (`{fatos.chave}` · clientes como C1..C{len(fatos.nomes)}):")
+            st.caption(f"O que a IA receberia neste cenário (`{fatos.chave}`), com os clientes como C1 a C{len(fatos.nomes)}:")
             st.json(fatos.dados, expanded=False)
         return
     if st.button("Escrever explicação com IA e auditar números", icon=":material/edit_note:"):

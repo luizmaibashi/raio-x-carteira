@@ -165,9 +165,9 @@ def test_auditoria_do_verificador_na_tela_e_payload_sem_chave(monkeypatch):
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     at = _app().run()
     assert not at.exception, at.exception
-    assert any("Status do guardrail:" in m.value and "aprovado" in m.value for m in at.markdown)
+    assert any("Resultado da conferência:" in m.value and "aprovado" in m.value for m in at.markdown)
 
-    # Fora do cenário gravado e sem chave: sem campo de chave nem botão de gerar, mas o payload segue auditável.
+    # Fora do cenário gravado e sem chave: sem campo de chave nem botão de gerar, mas o que a IA receberia segue visível.
     next(s for s in at.slider if s.label.startswith("Quanto do seu preço")).set_value(25).run()
     assert not at.exception, at.exception
     assert not at.text_input
