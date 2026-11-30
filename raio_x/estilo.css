@@ -94,6 +94,10 @@
 }
 [data-testid="stMetricLabel"] p { color: var(--tinta-2); font-weight: 500; }
 
+/* Botão principal: a cor primária é a tinta do tema (clara no escuro), então o texto usa o fundo do tema. */
+.stApp [data-testid="stBaseButton-primary"],
+.stApp [data-testid="stBaseButton-primary"] p { color: light-dark(#f7f5f0, #1a1917); }
+
 /* Botões: sobem 1px no hover e afundam no clique (micro-interação curta). */
 .stButton > button, .stDownloadButton > button {
   border-radius: 8px;
