@@ -157,6 +157,21 @@ def verificar(texto: str, fatos: Fatos) -> list[str]:
     return sorted({t for t in _NUMERO.findall(texto) if _normaliza(t) not in ok})
 
 
+def auditar(saida: dict, fatos: Fatos) -> dict:
+    """Resumo auditável da verificação numérica para inspeção na tela e em testes."""
+    texto = _texto_completo(saida)
+    citados = list(dict.fromkeys(_NUMERO.findall(texto)))
+    divergentes = verificar(texto, fatos)
+    return {
+        "aprovado": not divergentes,
+        "chave_fatos": fatos.chave,
+        "clientes_anonimizados": list(fatos.nomes),
+        "tokens_citados": citados,
+        "divergentes": divergentes,
+        "total_permitidos": len(permitidos(fatos)),
+    }
+
+
 def _texto_completo(saida: dict) -> str:
     return saida["resumo"] + "\n" + "\n".join(c["argumento"] for c in saida["clientes"])
 

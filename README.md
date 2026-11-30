@@ -7,6 +7,20 @@ Hack Brasil 2026 · trilha Pagamentos e finanças
 - **Demo:** https://raio-x-carteira.streamlit.app (abre com dados sintéticos, sem login e sem instalar nada)
 - **Vídeo (3 min):** https://youtu.be/fA4TjPF1vAA
 
+<details>
+<summary><b>English summary for international judges</b></summary>
+
+Starting in 2027, Brazil's consumption tax reform (IBS and CBS) creates a pricing dilemma for B2B service providers under *Simples Nacional* (over 70% of small businesses in the regime, per IBPT 2025). If a provider stays in flat *Simples*, corporate buyers can only claim the small IBS/CBS slice inside the single tax bill. To give corporate buyers full tax credits, the provider can pay IBS/CBS separately, which increases their own tax bill. Early opt-ins for H1 2027 have until **December 20, 2026** to cancel.
+
+Existing calculators compare tax regimes for the company as a whole. **Raio-X da Carteira** evaluates the portfolio **client by client** and models bargaining power (`r`, the share of today's price the provider keeps):
+
+- **Verdict and price-retention threshold:** for the synthetic Designer profile (R$ 300k/year), paying IBS/CBS separately costs R$ 5,450.83/year at zero pass-through, even with 76.7% of revenue coming from credit-taking firms. Switching only pays off if she keeps at least 57% of her current price.
+- **Deterministic tax engine, zero LLM math:** tax tables are parsed by script from the Brazilian Senate's official text (with SHA-256 verification) and checked against the Federal Revenue Service's open-source Java calculators (19 of 19 cases match).
+- **Auditable AI guardrail:** Gemini (`gemini-3.1-flash-lite`) only writes plain-language summaries and client negotiation notes from pre-computed figures, receiving anonymized client IDs (`C1..Cn`). A numerical verifier checks every number in the text against the calculation and discards any invented figure. Judges can inspect the exact payload in the UI or test live generation with their own `GEMINI_API_KEY` (kept in session memory only).
+- **End-to-end B2B workflow:** accepts synthetic profiles, CSV, or national electronic service invoices (`NFS-e` XML validated against the official XSD, discarding CPFs on read and optionally suggesting client tax regimes in memory via public CNPJ lookup), and exports a Markdown brief for the company's accountant.
+
+</details>
+
 > Simulação educativa com dados sintéticos: não substitui a análise de um contador.
 
 ## O problema
@@ -32,9 +46,10 @@ Para cada carteira, a tela mostra:
 - **Preço a manter:** quanto do preço de hoje o prestador precisa segurar para a troca compensar. É o número que ele leva para a negociação.
 - **Linha do tempo de 2027 a 2033**, com a alíquota de 2028 em diante como cenário explícito.
 - **Pontos de atenção** por regra determinística: receita concentrada num cliente, imposto que vence antes do recebimento, preço que depende de cláusula de repasse no contrato e redução de 30% que mudaria a resposta.
-- **Em linguagem simples:** explicação e o que dizer a cada cliente, escritas por IA, com todos os números conferidos.
+- **Em linguagem simples:** explicação e o que dizer a cada cliente, escritas por IA, com todos os números conferidos, auditoria aberta do payload anonimizado na tela e opção de testar geração ao vivo com chave própria da sessão.
+- **Dossiê para o contador:** exportação em 1 clique (`.md`) com veredito, memória do DAS, tabela cliente a cliente e premissas legais para revisão contábil.
 
-A carteira entra de três formas: exemplo pronto, CSV ou os XMLs das notas fiscais de serviço (NFS-e, padrão nacional). O leitor segue o leiaute nacional 1.01: os XMLs de exemplo validam contra o XSD oficial ([`scripts/validar_nfse_xsd.py`](scripts/validar_nfse_xsd.py)). Na leitura, o CPF é descartado.
+A carteira entra de três formas: exemplo pronto, CSV ou os XMLs das notas fiscais de serviço (NFS-e, padrão nacional). O leitor segue o leiaute nacional 1.01: os XMLs de exemplo validam contra o XSD oficial ([`scripts/validar_nfse_xsd.py`](scripts/validar_nfse_xsd.py)). Na leitura, o CPF é descartado; para tomadores PJ, o usuário pode ativar a sugestão de regime em memória via base pública de CNPJ (BrasilAPI), sem gravar o documento.
 
 ## Por que dá para confiar nos números
 
@@ -43,7 +58,7 @@ A carteira entra de três formas: exemplo pronto, CSV ou os XMLs das notas fisca
 3. **Conferência com o motor oficial.** O cálculo é conferido nas [calculadoras de código aberto da Receita Federal](https://github.com/ReceitaFederal) (licença MIT), que rodam como serviço separado: 19 de 19 casos conferem. Na nuvem, a tela mostra essa conferência gravada.
 4. **Toda regra cita uma premissa** (P01 a P23), com fonte legal, data de consulta e grau de certeza.
 5. **Fora do escopo dá erro, não número aproximado.** Exemplo: receita acima de R$ 3,6 milhões.
-6. **120 testes automatizados**, incluindo testes da tela.
+6. **Mais de 130 testes automatizados**, incluindo testes da tela, validação de XSD e auditoria do verificador.
 
 ## Arquitetura
 
@@ -53,10 +68,10 @@ A carteira entra de três formas: exemplo pronto, CSV ou os XMLs das notas fisca
 | `raio_x/das.py` | Fator R, faixa, alíquota efetiva do DAS, parte de CBS/IBS dentro do DAS e teto de 5% do ISS |
 | `raio_x/modelo.py` | Simples puro × IBS/CBS por fora, por cliente e na carteira; ponto de indiferença; preço a manter |
 | `raio_x/lacunas.py` | Pontos de atenção por regra (concentração P20, prazo de recebimento P21, repasse em contrato P09, redução de 30% P06) |
-| `raio_x/explicacao.py` | Fatos para a IA (Gemini), verificador de números, duas tentativas e depois descarta |
-| `raio_x/entrada.py`, `raio_x/nfse.py` | Carteira por CSV ou XML de NFS-e |
+| `raio_x/explicacao.py` | Fatos para a IA (Gemini), verificador de números, auditoria de tokens e descarte após duas falhas |
+| `raio_x/entrada.py`, `raio_x/nfse.py`, `raio_x/cnpj.py` | Carteira por CSV ou XML de NFS-e, com sugestão opcional de regime por CNPJ em memória |
 | `raio_x/receita.py`, `scripts/gravar_conferencia.py` | Cliente HTTP do motor da Receita e conferência gravada |
-| `app.py`, `raio_x/painel.py` | Tela em Streamlit; formatação em real e por cento, cenários de alíquota e sensibilidade |
+| `app.py`, `raio_x/painel.py` | Tela em Streamlit, cenários, sensibilidade e exportação de dossiê para o contador |
 | `scripts/gerar_exemplos_nfse.py`, `scripts/validar_nfse_xsd.py` | XMLs sintéticos de exemplo e validação contra o XSD oficial (esta precisa de `pip install xmlschema`, fora do `requirements.txt`) |
 | `.github/workflows/manter_demo.yml` | Mantém a demo acordada no Streamlit Community Cloud |
 

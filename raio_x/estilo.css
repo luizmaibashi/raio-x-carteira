@@ -45,6 +45,15 @@
 .rx-topo p.rx-apoio { font-size: 1.05rem; line-height: 1.5; color: var(--tinta-2); max-width: 62ch; margin: 0; }
 .rx-apoio b { color: var(--tinta); font-weight: 600; }
 .rx-topo p.rx-nota { font-size: 0.82rem; color: var(--tinta-3); margin: 0.9rem 0 0; }
+.rx-selos {
+  display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 0.85rem 0 0;
+}
+.rx-selos span {
+  font-size: 0.75rem; font-weight: 500; letter-spacing: 0.01em;
+  color: var(--tinta-2); background: var(--cartao);
+  border: 1px solid var(--linha); border-radius: 999px;
+  padding: 0.2rem 0.65rem;
+}
 
 /* Texts reveal (transitions.dev): linhas sobem com blur, em escada. Só na primeira carga. */
 @keyframes rx-sobe {
@@ -55,28 +64,35 @@
 .rx-entra > *:nth-child(2) { animation-delay: calc(var(--duration-micro) * 1); }
 .rx-entra > *:nth-child(3) { animation-delay: calc(var(--duration-micro) * 2); }
 .rx-entra > *:nth-child(4) { animation-delay: calc(var(--duration-micro) * 3); }
+.rx-entra > *:nth-child(5) { animation-delay: calc(var(--duration-micro) * 4); }
 
 /* ---------------------------------------------------------------- seções */
 .rx-secao { margin: 2rem 0 0.25rem; }
 .rx-secao h3 { font-size: 1.15rem; font-weight: 600; letter-spacing: -0.01em; margin: 0; padding: 0; color: var(--tinta); }
 .rx-secao p.rx-sub { font-size: 0.9rem; color: var(--tinta-3); margin: 0.2rem 0 0; }
 
-/* Cartões de métrica: borda fina, sem sombra; valor grande e compacto. */
-[data-testid="stMetric"] { background: var(--cartao); }
-[data-testid="stMetricValue"] { font-size: 1.6rem; letter-spacing: -0.01em; }
-[data-testid="stMetricLabel"] p { color: var(--tinta-2); }
+/* Cartões de métrica: borda fina, raio contido; valor grande e compacto. */
+[data-testid="stMetric"] {
+  background: var(--cartao); border-radius: 10px; padding: 0.85rem 1rem;
+  transition: border-color var(--duration-quick) var(--ease-smooth-out);
+}
+[data-testid="stMetricValue"] { font-size: 1.6rem; letter-spacing: -0.01em; font-weight: 600; }
+[data-testid="stMetricLabel"] p { color: var(--tinta-2); font-weight: 500; }
 
 /* Botões: sobem 1px no hover e afundam no clique (micro-interação curta). */
 .stButton > button, .stDownloadButton > button {
+  border-radius: 8px;
   transition: transform var(--duration-quick) var(--ease-smooth-out),
-              background-color var(--duration-quick) var(--ease-smooth-out);
+              background-color var(--duration-quick) var(--ease-smooth-out),
+              border-color var(--duration-quick) var(--ease-smooth-out);
 }
-.stButton > button:hover { transform: translateY(-1px); }
-.stButton > button:active { transform: translateY(0) scale(0.98); transition-duration: var(--duration-micro); }
+.stButton > button:hover, .stDownloadButton > button:hover { transform: translateY(-1px); }
+.stButton > button:active, .stDownloadButton > button:active { transform: translateY(0) scale(0.98); transition-duration: var(--duration-micro); }
 
-/* Expansores sem caixa pesada. */
-[data-testid="stExpander"] details { background: transparent; }
+/* Expansores: superfície limpa quando abertos, sem peso em repouso. */
+[data-testid="stExpander"] details { background: transparent; border-radius: 8px; }
+[data-testid="stExpander"] details[open] { background: var(--cartao); }
 
 @media (prefers-reduced-motion: reduce) {
-  .rx-entra > *, .stButton > button { animation: none !important; transition: none !important; }
+  .rx-entra > *, .stButton > button, .stDownloadButton > button { animation: none !important; transition: none !important; }
 }

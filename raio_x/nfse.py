@@ -26,12 +26,16 @@ import csv
 import datetime as dt
 import io
 import xml.etree.ElementTree as ET
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
+from raio_x.cnpj import SugestaoRegime
+
 ROTULO_PF = "Pessoas físicas (agregado)"
 ROTULO_SEM_TOMADOR = "Tomador não identificado (agregado)"
+_REGIMES_PJ_VALIDOS = frozenset({"regular", "simples", "simples_h", "isento"})
 
 
 class ErroNFSe(ValueError):
@@ -44,6 +48,7 @@ class Tomador:
     tipo: str                 # "pj", "pf" ou "nao_identificado"
     valor: Decimal = Decimal(0)
     notas: int = 0
+    regime: str | None = None # pré-preenchido ("pf", ou via CNPJ quando autorizado)
 
 
 @dataclass
@@ -99,8 +104,13 @@ def _inf_nfse(raiz: ET.Element) -> list[ET.Element]:
 
 
 def ler_notas(arquivos: list[tuple[str, bytes]], inicio: dt.date | None = None,
-              fim: dt.date | None = None) -> ResultadoLeitura:
-    """Agrega notas por tomador. `arquivos` = [(nome, conteúdo)]; período inclusivo."""
+              fim: dt.date | None = None,
+              consultar_regime: Callable[[str], SugestaoRegime] | None = None) -> ResultadoLeitura:
+    """Agrega notas por tomador. `arquivos` = [(nome, conteúdo)]; período inclusivo.
+
+    Se `consultar_regime` for passado, chama-o uma vez por CNPJ distinto em memória (sem
+    guardar o CNPJ no retorno) para pré-preencher `tomador.regime` quando a base pública basta.
+    """
     if not arquivos:
         raise ErroNFSe("nenhum arquivo")
     por_chave: dict[str, Tomador] = {}
@@ -139,11 +149,19 @@ def ler_notas(arquivos: list[tuple[str, bytes]], inicio: dt.date | None = None,
             cnpj = _texto(toma, "CNPJ") if toma is not None else None
             if cnpj:
                 chave = "pj:" + cnpj
-                rot = _texto(toma, "xNome") or "Pessoa jurídica sem nome"
-                t = por_chave.setdefault(chave, Tomador(rot, "pj"))
+                if chave not in por_chave:
+                    rot = _texto(toma, "xNome") or "Pessoa jurídica sem nome"
+                    reg = None
+                    if consultar_regime is not None:
+                        sug = consultar_regime(cnpj)
+                        if sug.regime is not None and sug.regime not in _REGIMES_PJ_VALIDOS:
+                            raise ErroNFSe(f"regime sugerido inválido: {sug.regime!r}")
+                        reg = sug.regime
+                    por_chave[chave] = Tomador(rot, "pj", regime=reg)
+                t = por_chave[chave]
             elif toma is not None and _texto(toma, "CPF"):
                 # CPF lido só para classificar; não é guardado (regra 5).
-                t = por_chave.setdefault("pf", Tomador(ROTULO_PF, "pf"))
+                t = por_chave.setdefault("pf", Tomador(ROTULO_PF, "pf", regime="pf"))
             else:
                 t = por_chave.setdefault("sem", Tomador(ROTULO_SEM_TOMADOR, "nao_identificado"))
             t.valor += valor
@@ -161,16 +179,30 @@ def ler_notas(arquivos: list[tuple[str, bytes]], inicio: dt.date | None = None,
     avisos = []
     if any(t.tipo == "nao_identificado" for t in tomadores):
         avisos.append("Há notas sem tomador identificado; classifique a linha agregada à mão.")
+    if consultar_regime is not None:
+        pjs = [t for t in tomadores if t.tipo == "pj"]
+        pre = [t for t in pjs if t.regime is not None]
+        if pre:
+            avisos.append(
+                f"Regime sugerido pelo CNPJ para {len(pre)} de {len(pjs)} clientes PJ (P04/P05). "
+                "Confira na tabela: optante do Simples que recolhe IBS/CBS por fora deve ser trocado para `simples_h` (P02/P17)."
+            )
+        elif pjs:
+            avisos.append(
+                "Nenhum CNPJ pôde ser pré-classificado na base pública (ex.: dados sintéticos ou base indisponível); "
+                "preencha a coluna Regime do cliente."
+            )
     return ResultadoLeitura(tomadores, lidas, fora, dup, avisos)
 
 
 def para_csv(resultado: ResultadoLeitura) -> str:
-    """CSV no formato de raio_x.entrada. PF já vem como `pf`; o resto fica em branco."""
+    """CSV no formato de raio_x.entrada. PF já vem como `pf`; PJ traz `regime` se consultado ou fica em branco."""
     saida = io.StringIO()
     w = csv.writer(saida, delimiter=";", lineterminator="\n")
     w.writerow(["cliente", "valor_12m", "tomador"])
     for t in sorted(resultado.tomadores, key=lambda t: -t.valor):
-        w.writerow([t.rotulo, f"{t.valor:.2f}", "pf" if t.tipo == "pf" else ""])
+        reg = t.regime if t.regime is not None else ("pf" if t.tipo == "pf" else "")
+        w.writerow([t.rotulo, f"{t.valor:.2f}", reg])
     return saida.getvalue()
 
 

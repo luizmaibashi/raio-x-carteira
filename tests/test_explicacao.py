@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from raio_x.explicacao import ESQUEMA, ErroExplicacao, gerar, montar_fatos, verificar
+from raio_x.explicacao import ESQUEMA, ErroExplicacao, auditar, gerar, montar_fatos, verificar
 from raio_x.modelo import Cliente, aliquota_t
 
 CARTEIRA = [Cliente("Indústria Alfa (sintético)", D(120_000), True), Cliente("Loja Gama (sintético)", D(45_000), False),
@@ -55,6 +55,19 @@ def test_verificador_aceita_numero_copiado_e_barra_inventado():
     assert verificar(f"Por fora custaria {perda} por ano; {cred} da receita tem crédito. Prazo: 20/12/2026.", f) == []
     assert verificar("Por fora custaria uns R$ 5,4 mil.", f) == ["5,4"]
     assert verificar("Isso é 42% do seu lucro.", f) == ["42"]
+
+
+def test_auditar_resume_tokens_e_acusa_divergencia():
+    f = _fatos()
+    ok = _saida(f, f"Em 2027, o Simples puro preserva {f.dados['fica_com_voce_no_simples_puro']}.")
+    rel_ok = auditar(ok, f)
+    assert rel_ok["aprovado"] is True and rel_ok["divergentes"] == []
+    assert rel_ok["clientes_anonimizados"] == ["C1", "C2", "C3"]
+    assert "2027" in rel_ok["tokens_citados"]
+
+    ruim = _saida(f, "Você perderia 42% da margem.")
+    rel_ruim = auditar(ruim, f)
+    assert rel_ruim["aprovado"] is False and rel_ruim["divergentes"] == ["42"]
 
 
 def test_gera_e_devolve_quando_numeros_conferem():
