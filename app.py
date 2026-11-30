@@ -315,9 +315,6 @@ def _linha(df: pd.DataFrame, r_virada) -> alt.Chart:
 
 # ---------------------------------------------------------------- explicação por IA
 def _chave_api() -> str | None:
-    chave_sessao = (st.session_state.get("_chave_gemini_sessao") or "").strip()
-    if chave_sessao:
-        return chave_sessao
     try:
         return st.secrets.get("GEMINI_API_KEY") or os.environ.get("GEMINI_API_KEY")
     except Exception:   # sem secrets.toml o Streamlit levanta erro ao ler st.secrets
@@ -371,22 +368,12 @@ def _explicacao_ia() -> None:
     chave = _chave_api()
     if not chave:
         st.caption("A explicação por IA está gravada para os perfis de exemplo no cenário inicial (2027, 0% do "
-                   "preço mantido). Mude o perfil, volte os controles ou teste ao vivo abaixo com sua chave Gemini.")
-        with st.expander("Testar IA ao vivo neste cenário (sua chave Gemini)"):
-            st.text_input(
-                "GEMINI_API_KEY (usada só em memória nesta aba, nunca gravada)",
-                type="password", key="_chave_gemini_sessao",
-                help="Cole uma chave do Google AI Studio para rodar o Gemini + verificador numérico ao vivo nesta carteira."
-            )
+                   "preço mantido). Mude o perfil ou volte os controles para vê-la.")
+        with st.expander("Ver o que seria enviado à IA neste cenário"):
             st.caption(f"Payload anonimizado pronto para este cenário (`{fatos.chave}` · clientes como C1..C{len(fatos.nomes)}):")
             st.json(fatos.dados, expanded=False)
         return
-    c_bt, c_limpar = st.columns([2, 1])
-    gerar_clicado = c_bt.button("Escrever explicação com IA e auditar números", icon=":material/edit_note:")
-    if st.session_state.get("_chave_gemini_sessao") and c_limpar.button("Remover chave desta aba"):
-        st.session_state._chave_gemini_sessao = ""
-        st.rerun()
-    if gerar_clicado:
+    if st.button("Escrever explicação com IA e auditar números", icon=":material/edit_note:"):
         from google import genai
         from google.genai import errors
         with st.spinner("Escrevendo no Gemini e conferindo cada número contra o cálculo…"):

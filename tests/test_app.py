@@ -161,20 +161,18 @@ def test_gerar_dossie_contador_deterministico_e_sem_travessao():
     assert "—" not in md and "–" not in md
 
 
-def test_auditoria_do_verificador_e_modo_byok_na_tela(monkeypatch):
+def test_auditoria_do_verificador_na_tela_e_payload_sem_chave(monkeypatch):
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     at = _app().run()
     assert not at.exception, at.exception
     assert any("Status do guardrail:" in m.value and "aprovado" in m.value for m in at.markdown)
 
-    # Ao mudar o slider, sai do cache gravado e oferece teste ao vivo com chave da sessão (BYOK).
+    # Fora do cenário gravado e sem chave: sem campo de chave nem botão de gerar, mas o payload segue auditável.
     next(s for s in at.slider if s.label.startswith("Quanto do seu preço")).set_value(25).run()
     assert not at.exception, at.exception
-    campo_chave = at.text_input(key="_chave_gemini_sessao")
-    assert campo_chave.value == ""
-    campo_chave.set_value("chave-falsa-so-para-renderizar-botao").run()
-    assert not at.exception, at.exception
-    assert any("Escrever explicação com IA" in b.label for b in at.button)
+    assert not at.text_input
+    assert not any("Escrever explicação com IA" in b.label for b in at.button)
+    assert any(e.label.startswith("Ver o que seria enviado à IA") for e in at.expander)
 
 
 def test_numeros_do_video_preservados_nos_tres_perfis():

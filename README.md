@@ -16,7 +16,7 @@ Existing calculators compare tax regimes for the company as a whole. **Raio-X da
 
 - **Verdict and price-retention threshold:** for the synthetic Designer profile (R$ 300k/year), paying IBS/CBS separately costs R$ 5,450.83/year at zero pass-through, even with 76.7% of revenue coming from credit-taking firms. Switching only pays off if she keeps at least 57% of her current price.
 - **Deterministic tax engine, zero LLM math:** tax tables are parsed by script from the Brazilian Senate's official text (with SHA-256 verification) and checked against the Federal Revenue Service's open-source Java calculators (19 of 19 cases match).
-- **Auditable AI guardrail:** Gemini (`gemini-3.1-flash-lite`) only writes plain-language summaries and client negotiation notes from pre-computed figures, receiving anonymized client IDs (`C1..Cn`). A numerical verifier checks every number in the text against the calculation and discards any invented figure. Judges can inspect the exact payload in the UI or test live generation with their own `GEMINI_API_KEY` (kept in session memory only).
+- **Auditable AI guardrail:** Gemini (`gemini-3.1-flash-lite`) only writes plain-language summaries and client negotiation notes from pre-computed figures, receiving anonymized client IDs (`C1..Cn`). A numerical verifier checks every number in the text against the calculation and discards any invented figure. Judges can inspect, in the UI, the exact payload sent to the model and every number the verifier checked.
 - **End-to-end B2B workflow:** accepts synthetic profiles, CSV, or national electronic service invoices (`NFS-e` XML validated against the official XSD, discarding CPFs on read and optionally suggesting client tax regimes in memory via public CNPJ lookup), and exports a Markdown brief for the company's accountant.
 
 </details>
@@ -46,7 +46,7 @@ Para cada carteira, a tela mostra:
 - **Preço a manter:** quanto do preço de hoje o prestador precisa segurar para a troca compensar. É o número que ele leva para a negociação.
 - **Linha do tempo de 2027 a 2033**, com a alíquota de 2028 em diante como cenário explícito.
 - **Pontos de atenção** por regra determinística: receita concentrada num cliente, imposto que vence antes do recebimento, preço que depende de cláusula de repasse no contrato e redução de 30% que mudaria a resposta.
-- **Em linguagem simples:** explicação e o que dizer a cada cliente, escritas por IA, com todos os números conferidos, auditoria aberta do payload anonimizado na tela e opção de testar geração ao vivo com chave própria da sessão.
+- **Em linguagem simples:** explicação e o que dizer a cada cliente, escritas por IA, com todos os números conferidos, e auditoria na tela: o payload anonimizado enviado à IA e cada número conferido.
 - **Dossiê para o contador:** exportação em 1 clique (`.md`) com veredito, memória do DAS, tabela cliente a cliente e premissas legais para revisão contábil.
 
 A carteira entra de três formas: exemplo pronto, CSV ou os XMLs das notas fiscais de serviço (NFS-e, padrão nacional). O leitor segue o leiaute nacional 1.01: os XMLs de exemplo validam contra o XSD oficial ([`scripts/validar_nfse_xsd.py`](scripts/validar_nfse_xsd.py)). Na leitura, o CPF é descartado; para tomadores PJ, o usuário pode ativar a sugestão de regime em memória via base pública de CNPJ (BrasilAPI), sem gravar o documento.
