@@ -51,15 +51,15 @@ Três prestadores sintéticos, com respostas diferentes (2027, sem repassar nada
 | Consultora de TI | R$ 420 mil | 100,0% | Por fora rende **R$ 503,15/ano**, mas depende de um cliente que responde por 42,9% da receita |
 | Contador (redução de 30%) | R$ 312 mil | 96,2% (precisa de 98,3%) | Fica no Simples puro por **R$ 365,61/ano**; a conta vira mantendo 8% do preço |
 
-Para cada carteira, a tela mostra:
+Com a carteira na tela, o prestador consegue:
 
-- **Veredito** e quanto fica com o prestador em cada regime.
-- **Cliente a cliente:** quem rende e quem custa se ele recolher por fora.
-- **Preço a manter:** quanto do preço de hoje o prestador precisa segurar para a troca compensar. É o número que ele leva para a negociação.
-- **Linha do tempo de 2027 a 2033**, com a alíquota de 2028 em diante como cenário explícito.
-- **Pontos de atenção** por regra determinística: receita concentrada num cliente, imposto que vence antes do recebimento, preço que depende de cláusula de repasse no contrato e redução de 30% que mudaria a resposta.
-- **Em linguagem simples:** explicação e o que dizer a cada cliente, escritas por IA, com todos os números conferidos, e auditoria na tela: o payload anonimizado enviado à IA e cada número conferido.
-- **Dossiê para o contador:** exportação em 1 clique (`.md`) com veredito, memória do DAS, tabela cliente a cliente e premissas legais para revisão contábil.
+- **Decidir antes do prazo.** O veredito diz em uma frase qual regime deixa mais dinheiro com ele em 2027 e quanto, e lembra que a opção já feita pode ser cancelada até 20/12/2026.
+- **Saber com quem negociar.** O gráfico cliente a cliente mostra quem rende e quem custa se ele recolher por fora: a indústria aproveita o crédito, a loja do Simples e a pessoa física não.
+- **Chegar à negociação com um número.** "Preço a manter" é quanto do preço de hoje ele precisa segurar para a troca compensar. O controle de preço mostra o resultado de 0% a 100%.
+- **Olhar além de 2027.** A linha do tempo vai até 2033, com a alíquota de 2028 em diante marcada como cenário.
+- **Ver o que o cálculo não mede.** Pontos de atenção por regra fixa: receita concentrada num cliente, imposto que vence antes do recebimento, preço que depende de cláusula de repasse e redução de 30% que mudaria a resposta.
+- **Entender em linguagem simples.** Uma explicação e o que dizer a cada cliente, escritas por IA, com cada número conferido contra o cálculo. A tela mostra o que a IA recebeu e o que foi conferido.
+- **Levar ao contador.** O dossiê sai em 1 clique (`.md`): veredito, memória do DAS, tabela cliente a cliente e premissas legais.
 
 A carteira entra de três formas: exemplo pronto, CSV ou os XMLs das notas fiscais de serviço (NFS-e, padrão nacional). O leitor segue o leiaute nacional 1.01: os XMLs de exemplo validam contra o XSD oficial ([`scripts/validar_nfse_xsd.py`](scripts/validar_nfse_xsd.py)). Na leitura, o CPF é descartado; para tomadores PJ, o usuário pode ativar a sugestão de regime pela base pública de CNPJ. **Ao ativar, o CNPJ de cada tomador PJ é enviado à [BrasilAPI](https://brasilapi.com.br), serviço de terceiro** (só o número, até 15 consultas por leitura); o resultado fica em memória e o documento não é gravado. Desligada por padrão.
 
