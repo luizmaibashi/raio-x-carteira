@@ -32,7 +32,7 @@ Existing calculators compare tax regimes for the company as a whole. **Raio-X da
 1. Abra a [demo](https://raio-x-carteira.streamlit.app). Ela já carrega o perfil Designer, e o veredito está no topo.
 2. Mova o controle **"Quanto do seu preço você consegue manter"** até 60%: o veredito vira, porque passa dos 57% de "Preço a manter".
 3. Role até **"Cliente a cliente"**: azul é cliente que rende se ela recolher por fora, vermelho é cliente que custa.
-4. Abra **"Auditoria do verificador numérico"**: estão ali os números que a IA recebeu, com os clientes trocados por C1, C2…, e cada número que o texto dela cita, conferido contra o cálculo.
+4. Volte o controle para 0% (a explicação da IA está gravada para o cenário inicial) e, em **"Em linguagem simples"**, abra **"Auditoria do verificador numérico"**: estão ali os números que a IA recebeu, com os clientes trocados por C1, C2…, e cada número que o texto dela cita, conferido contra o cálculo.
 5. Clique em **"Baixar dossiê para o contador"** e, no fim da página, abra **"Conferir no motor oficial da Receita"**.
 
 ## O problema
