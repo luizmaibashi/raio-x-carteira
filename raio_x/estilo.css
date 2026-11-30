@@ -83,7 +83,15 @@
 /* Valor em R$ nunca sai cortado com reticências: encolhe com a tela e, no limite, quebra a linha. */
 [data-testid="stMetricValue"] { font-size: clamp(1.15rem, 1.45vw, 1.6rem); letter-spacing: -0.01em; font-weight: 600; }
 [data-testid="stMetricValue"] > div { white-space: normal; overflow: visible; text-overflow: clip; }
-@media (max-width: 640px) { [data-testid="stMetricValue"] { font-size: 1.6rem; } }   /* celular: um cartão por linha */
+/* Celular: 2 x 2 em vez de 4 cartões empilhados, para o resultado caber numa tela junto do veredito. */
+@media (max-width: 640px) {
+  [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] [data-testid="stMetric"]) > [data-testid="stColumn"] {
+    flex: 1 1 calc(50% - 0.5rem) !important; min-width: calc(50% - 0.5rem) !important; width: auto !important;
+  }
+  [data-testid="stMetric"] { padding: 0.6rem 0.65rem; }
+  [data-testid="stMetricValue"] { font-size: 1.1rem; }
+  [data-testid="stMetricLabel"] p { font-size: 0.8rem; white-space: normal; }
+}
 [data-testid="stMetricLabel"] p { color: var(--tinta-2); font-weight: 500; }
 
 /* Botões: sobem 1px no hover e afundam no clique (micro-interação curta). */
