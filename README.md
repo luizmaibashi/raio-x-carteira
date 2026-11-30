@@ -65,7 +65,7 @@ A carteira entra de três formas: exemplo pronto, CSV ou os XMLs das notas fisca
 
 ## Por que dá para confiar nos números
 
-1. **Nenhum número sai de LLM.** Alíquota, imposto e resultado vêm de código determinístico. A IA só escreve texto: recebe os números já calculados, com os clientes trocados por C1, C2…, e [um verificador](raio_x/explicacao.py) confere cada número citado. Texto com número que não existe no cálculo é descartado.
+1. **Nenhum número sai da IA.** Alíquota, imposto e resultado vêm de código determinístico. A IA só escreve texto: recebe os números já calculados, com os clientes trocados por C1, C2…, e [um verificador](raio_x/explicacao.py) confere cada número citado. Texto com número que não existe no cálculo é descartado.
 2. **Tabelas da lei geradas por script.** [`scripts/gerar_anexos.py`](scripts/gerar_anexos.py) lê os Anexos III e V do Simples Nacional no texto oficial publicado pelo Senado e grava URL, data e SHA-256 da fonte. O gerador falha se uma linha da partilha não somar 100%.
 3. **Conferência com o motor oficial.** O cálculo é conferido nas [calculadoras de código aberto da Receita Federal](https://github.com/ReceitaFederal) (licença MIT), que rodam como serviço separado: 19 de 19 casos conferem. Na nuvem, a tela mostra essa conferência gravada.
 4. **Toda regra cita uma premissa** (P01 a P23), com fonte legal, data de consulta e grau de certeza: [`docs/PREMISSAS.md`](docs/PREMISSAS.md). Nenhuma passou ainda por revisão profissional, e as de certeza média ou baixa estão marcadas para conferir.
