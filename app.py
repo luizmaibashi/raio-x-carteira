@@ -284,7 +284,7 @@ def _barras(df: pd.DataFrame, cat: str, val: str, horizontal: bool = False) -> a
                        minExtent=_expr(min(reserva, NOMES_ESTREITO), reserva))),
                    # Margem que cabe o valor escrito na ponta da barra ("-R$ 3.640,95"), sem passar do gráfico.
                    x=alt.X("v:Q", axis=alt.Axis(title="Diferença para você (R$)", labelExpr=EIXO_BRL,
-                                                tickCount=_expr(3, 8)),
+                                                tickCount=_expr(3, 5)),
                            scale=alt.Scale(padding=_expr(88, 90), nice=False)))
         altura, zero = 40 + 34 * len(d), _zero().encode(x="z:Q")
         barra = alt.Chart(d).mark_bar(size=18, cornerRadiusEnd=4)
