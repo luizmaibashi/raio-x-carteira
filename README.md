@@ -7,14 +7,14 @@ Uma designer do Simples fatura R$ 300 mil por ano, quase tudo com empresas. Se e
 Hack Brasil 2026 · trilha Pagamentos e finanças
 
 - **Demo:** https://raio-x-carteira.streamlit.app (abre com dados sintéticos, sem login e sem instalar nada)
-- **Vídeo (3 min):** https://youtu.be/fA4TjPF1vAA
+- **Vídeo (menos de 3 min):** https://youtu.be/fA4TjPF1vAA
 
 ![Tela do Raio-X no perfil sintético Designer: veredito, controle de preço, quatro números da decisão e prazo de 20/12/2026](docs/tela_designer.png)
 
 <details>
 <summary><b>English summary for international judges</b></summary>
 
-Starting in 2027, Brazil's consumption tax reform (IBS and CBS) creates a pricing dilemma for B2B service providers under *Simples Nacional* (over 70% of small businesses in the regime, per IBPT 2025). If a provider stays in flat *Simples*, corporate buyers can only claim the small IBS/CBS slice inside the single tax bill. To give corporate buyers full tax credits, the provider can pay IBS/CBS separately, which increases their own tax bill. Early opt-ins for H1 2027 have until **December 20, 2026** to cancel.
+Starting in 2027, Brazil's consumption tax reform (IBS and CBS) creates a pricing dilemma for B2B service providers under *Simples Nacional* (over 70% of companies in the regime sell to other businesses, per IBPT 2025). If a provider stays in flat *Simples*, corporate buyers can only claim the small IBS/CBS slice inside the single tax bill. To give corporate buyers full tax credits, the provider can pay IBS/CBS separately, which increases their own tax bill. Early opt-ins for H1 2027 have until **December 20, 2026** to cancel.
 
 Existing calculators compare tax regimes for the company as a whole. **Raio-X da Carteira** evaluates the portfolio **client by client** and models bargaining power (`r`, the share of today's price the provider keeps):
 
@@ -78,10 +78,10 @@ A carteira entra de três formas: exemplo pronto, CSV ou os XMLs das notas fisca
 |---|---|
 | `scripts/gerar_anexos.py` → `dados/anexos_simples.json` | Tabelas do Simples (faixas e partilha de 2027 a 2033) extraídas do texto oficial |
 | `raio_x/das.py` | Fator R, faixa, alíquota efetiva do DAS, parte de CBS/IBS dentro do DAS e teto de 5% do ISS |
-| `raio_x/modelo.py` | Simples puro × IBS/CBS por fora, por cliente e na carteira; ponto de indiferença; preço a manter |
+| `raio_x/modelo.py` | Simples puro × IBS/CBS por fora, por cliente e na carteira; receita mínima com crédito para empatar; preço a manter |
 | `raio_x/lacunas.py` | Pontos de atenção por regra (concentração P20, prazo de recebimento P21, repasse em contrato P09, redução de 30% P06) |
-| `raio_x/explicacao.py` | Fatos para a IA (Gemini), verificador de números, auditoria de tokens e descarte após duas falhas |
-| `raio_x/entrada.py`, `raio_x/nfse.py`, `raio_x/cnpj.py` | Carteira por CSV ou XML de NFS-e, com sugestão opcional de regime por CNPJ em memória |
+| `raio_x/explicacao.py` | Números que a IA recebe (Gemini), verificador que confere cada número citado e descarte após duas falhas |
+| `raio_x/entrada.py`, `raio_x/nfse.py`, `raio_x/cnpj.py` | Carteira por CSV ou XML de NFS-e, com sugestão opcional de regime por CNPJ (consulta à BrasilAPI, desligada por padrão) |
 | `raio_x/receita.py`, `scripts/gravar_conferencia.py` | Cliente HTTP do motor da Receita e conferência gravada |
 | `app.py`, `raio_x/painel.py` | Tela em Streamlit, cenários, sensibilidade e exportação de dossiê para o contador |
 | `scripts/gerar_exemplos_nfse.py`, `scripts/validar_nfse_xsd.py` | XMLs sintéticos de exemplo e validação contra o XSD oficial (esta precisa de `pip install xmlschema`, fora do `requirements.txt`) |
