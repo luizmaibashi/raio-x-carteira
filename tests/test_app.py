@@ -39,7 +39,7 @@ def test_tela_abre_com_exemplo_e_veredito():
 
 def test_tela_com_exemplo_csv_mostra_resultado():
     at = _app().run()
-    _botao(at, "Recarregar").click().run()
+    _botao(at, "Recarregar perfil").click().run()
     assert not at.exception, at.exception
     rotulos = [m.label for m in at.metric]
     assert "Preço a manter" in rotulos
@@ -48,7 +48,7 @@ def test_tela_com_exemplo_csv_mostra_resultado():
 
 def test_tela_com_xml_exige_regime_dos_pj():
     at = _app().run()
-    _botao(at, "Notas de exemplo").click().run()
+    _botao(at, "Carregar notas de exemplo (XML)").click().run()
     assert not at.exception
     assert any("Informe o regime" in w.value for w in at.warning)
     # C12: regime ainda não informado aparece como célula vazia na tabela, não escrito "None".
@@ -80,7 +80,7 @@ def test_csv_invalido_nao_deixa_o_resultado_anterior_na_tela():
 
 def test_tela_muda_parametros_sem_erro():
     at = _app().run()
-    _botao(at, "Recarregar").click().run()
+    _botao(at, "Recarregar perfil").click().run()
     next(s for s in at.slider if s.label.startswith("Quanto do seu preço")).set_value(50).run()
     at.number_input[0].set_value(0.0).run()   # folha 0 -> Anexo V, ainda dentro do escopo
     assert not at.exception
