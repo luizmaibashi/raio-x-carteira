@@ -2,6 +2,8 @@
 
 **Para o prestador de serviço do Simples que vende para empresas: vale a pena recolher IBS/CBS por fora do DAS? A resposta sai cliente a cliente, e toda conta pode ser conferida.**
 
+Uma designer do Simples fatura R$ 300 mil por ano, quase tudo com empresas. Se em 2027 ela recolher IBS/CBS por fora, perde R$ 5.450,83 por ano, e quem já fez essa opção tem até 20/12/2026 para cancelar. O Raio-X mostra isso em segundos e diz quanto do preço ela precisaria manter para a conta virar.
+
 Hack Brasil 2026 · trilha Pagamentos e finanças
 
 - **Demo:** https://raio-x-carteira.streamlit.app (abre com dados sintéticos, sem login e sem instalar nada)
