@@ -48,7 +48,7 @@ def test_tela_com_exemplo_csv_mostra_resultado():
 
 def test_tela_com_xml_exige_regime_dos_pj():
     at = _app().run()
-    _botao(at, "Notas (XML)").click().run()
+    _botao(at, "Notas de exemplo").click().run()
     assert not at.exception
     assert any("Informe o regime" in w.value for w in at.warning)
     # C12: regime ainda não informado aparece como célula vazia na tabela, não escrito "None".
