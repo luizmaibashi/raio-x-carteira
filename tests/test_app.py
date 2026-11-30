@@ -212,6 +212,14 @@ def test_upload_xml_com_sugestao_de_cnpj_na_tela(monkeypatch):
     assert not any("Informe o regime" in w.value for w in at.warning)
 
 
+def test_dossie_ja_compensa_com_preco_mantido_acima_de_zero():
+    """Carteira que já compensa a 0% não pode dizer "não compensa nem mantendo 100%" com r > 0."""
+    from raio_x.entrada import ler_carteira_csv
+    clientes = ler_carteira_csv(Path(APP).parent / "dados" / "exemplos" / "perfis" / "consultora_ti.csv")
+    md = gerar_dossie_contador(clientes, 126_000, 2027, t_por_ano("0.27", False)[2027], D("0.5"))
+    assert "já compensa mantendo 0%" in md and "não compensa" not in md
+
+
 def test_dossie_escapa_barra_vertical_no_nome_do_cliente():
     from decimal import Decimal
     from raio_x.modelo import Cliente

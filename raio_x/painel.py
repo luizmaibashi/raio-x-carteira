@@ -115,7 +115,8 @@ def gerar_dossie_contador(clientes: list[Cliente], folha12, ano: int, t, r, k=0,
     else:
         veredito = "**Empate** entre Simples puro e IBS/CBS por fora neste cenário."
 
-    virada_txt = ("já compensa mantendo 0%" if ganho >= 0 and Decimal(str(r)) == 0
+    g0 = avaliar_carteira(clientes, folha12, ano, t, 0, k)   # mesma regra do "já compensa" da tela
+    virada_txt = ("já compensa mantendo 0%" if g0.prestador_h >= g0.prestador_s
                   else (pct(r_virada, 0) if r_virada is not None else "não compensa nem mantendo 100%"))
     titulo_perfil = f" ({perfil})" if perfil else ""
     linhas = [
