@@ -7,6 +7,8 @@ Hack Brasil 2026 · trilha Pagamentos e finanças
 - **Demo:** https://raio-x-carteira.streamlit.app (abre com dados sintéticos, sem login e sem instalar nada)
 - **Vídeo (3 min):** https://youtu.be/fA4TjPF1vAA
 
+![Tela do Raio-X no perfil sintético Designer: veredito, controle de preço, quatro números da decisão e prazo de 20/12/2026](docs/tela_designer.png)
+
 <details>
 <summary><b>English summary for international judges</b></summary>
 
