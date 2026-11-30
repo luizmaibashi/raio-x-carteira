@@ -12,7 +12,7 @@ Hack Brasil 2026 · trilha Pagamentos e finanças
 ![Tela do Raio-X no perfil sintético Designer: veredito, controle de preço, quatro números da decisão e prazo de 20/12/2026](docs/tela_designer.png)
 
 <details>
-<summary><b>English summary for international judges</b></summary>
+<summary><b>English summary</b></summary>
 
 Starting in 2027, Brazil's consumption tax reform (IBS and CBS) creates a pricing dilemma for B2B service providers under *Simples Nacional* (over 70% of companies in the regime sell to other businesses, per IBPT 2025). If a provider stays in flat *Simples*, corporate buyers can only claim the small IBS/CBS slice inside the single tax bill. To give corporate buyers full tax credits, the provider can pay IBS/CBS separately, which increases their own tax bill. Early opt-ins for H1 2027 have until **December 20, 2026** to cancel.
 
