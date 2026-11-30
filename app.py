@@ -38,6 +38,7 @@ from raio_x.das import ForaDoEscopo, calcular  # noqa: E402
 from raio_x import lacunas
 from raio_x.entrada import TOMADORES_CREDITO, ErroEntrada, ler_carteira_csv, ler_linhas_csv
 from raio_x.modelo import avaliar_carteira, linha_do_tempo, poder_de_preco_indiferenca
+from raio_x.cnpj import LIMITE_CONSULTAS
 from raio_x.nfse import ErroNFSe, ler_notas
 from raio_x.painel import (ANOS, DIFERENCA, brl, caso_conferido, gerar_dossie_contador, ler_conferencia, pct,
                            sensibilidade_r, t_por_ano, tabela_clientes)
@@ -73,7 +74,7 @@ def _topo(olho: str, veredito: str, apoio: str, nota: str = AVISO, selos: bool =
         '<div class="rx-selos">'
         '<span>19/19 conferidos no motor da Receita</span>'
         '<span>Zero número gerado por IA</span>'
-        '<span>Sem retenção de CPF/CNPJ</span>'
+        '<span>CPF descartado na leitura</span>'
         '</div>'
     ) if selos else ""
     topo.markdown(f'<div class="rx-topo{entra}"><p class="rx-olho">{olho}</p><p class="rx-veredito" role="heading" aria-level="1">{veredito}</p>'
@@ -152,6 +153,9 @@ with st.sidebar:
                 "Sugerir regime pelo CNPJ público (BrasilAPI)", value=False, key="usar_cnpj",
                 help="Consulta opcao_pelo_simples uma vez por CNPJ em memória, sem gravar o documento (P04/P05)."
             )
+            if usar_cnpj:
+                st.caption("Atenção: o CNPJ de cada cliente PJ (só o número, nunca nome ou valor) será enviado à "
+                           f"BrasilAPI, um serviço de terceiro, até {LIMITE_CONSULTAS} consultas por leitura.")
             ups = st.file_uploader("XMLs das notas emitidas (padrão nacional)", type=["xml"],
                                    accept_multiple_files=True)
             chave = (tuple(u.file_id for u in ups), usar_cnpj)
