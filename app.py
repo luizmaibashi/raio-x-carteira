@@ -92,8 +92,9 @@ def _df_de_csv(texto: str) -> pd.DataFrame:
 
 
 def _df_de_xml(arquivos, consultar_cnpjs: bool = False) -> tuple[pd.DataFrame, str]:
-    from raio_x.cnpj import consultar_cnpj
-    r = ler_notas(arquivos, consultar_regime=consultar_cnpj if consultar_cnpjs else None)
+    from raio_x import cnpj
+    consulta = cnpj.ConsultaLimitada(cnpj.consultar_cnpj) if consultar_cnpjs else None
+    r = ler_notas(arquivos, consultar_regime=consulta)
     df = pd.DataFrame([{"cliente": t.rotulo, "valor_12m": float(t.valor),
                         "tomador": t.regime if t.regime is not None else ("pf" if t.tipo == "pf" else None)}
                        for t in r.tomadores])
@@ -101,6 +102,9 @@ def _df_de_xml(arquivos, consultar_cnpjs: bool = False) -> tuple[pd.DataFrame, s
               "CPFs descartados na leitura; pessoas físicas agregadas numa linha.")
     if r.avisos:
         resumo += " " + " ".join(r.avisos)
+    if consulta is not None and consulta.puladas:
+        resumo += (f" Limite de {consulta.limite} consultas de CNPJ atingido: {consulta.puladas} clientes PJ "
+                   "ficaram sem sugestão; preencha o regime deles na tabela.")
     return df.sort_values("valor_12m", ascending=False, ignore_index=True), resumo
 
 

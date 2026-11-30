@@ -26,6 +26,7 @@ import urllib.request
 from dataclasses import dataclass
 
 URL_PADRAO = "https://brasilapi.com.br/api/cnpj/v1"
+LIMITE_CONSULTAS = 15   # 15 x 2,5 s = no máximo ~40 s de espera na tela
 _PESOS_1 = (5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2)
 _PESOS_2 = (6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2)
 
@@ -86,3 +87,20 @@ def consultar_cnpj(cnpj: str, base_url: str = URL_PADRAO, timeout: float = 2.5) 
     if not isinstance(dados, dict):
         return SugestaoRegime(None, "resposta inválida da consulta pública")
     return classificar_cadastro(dados)
+
+
+class ConsultaLimitada:
+    """Envolve `consultar` e para de consultar depois de `limite` CNPJs; os demais ficam para preenchimento manual."""
+
+    def __init__(self, consultar=None, limite: int = LIMITE_CONSULTAS):
+        self._consultar = consultar or consultar_cnpj
+        self.limite = limite
+        self.feitas = 0
+        self.puladas = 0
+
+    def __call__(self, cnpj: str) -> SugestaoRegime:
+        if self.feitas >= self.limite:
+            self.puladas += 1
+            return SugestaoRegime(None, "limite de consultas atingido")
+        self.feitas += 1
+        return self._consultar(cnpj)

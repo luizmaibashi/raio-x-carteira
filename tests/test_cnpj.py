@@ -122,3 +122,12 @@ def test_nfse_recusa_regime_sugerido_fora_do_contrato():
     notas = [("n1.xml", nota("N1", "2026-03-01T10:00:00-03:00", "100.00", cnpj=CNPJ_VALIDO_1, nome="Alfa").encode())]
     with pytest.raises(ErroNFSe, match="inválido"):
         ler_notas(notas, consultar_regime=lambda _: SugestaoRegime("lucro_real", "fora do domínio"))
+
+
+def test_consulta_limitada_para_depois_do_limite():
+    from raio_x.cnpj import ConsultaLimitada
+    chamadas = []
+    c = ConsultaLimitada(lambda x: chamadas.append(x) or SugestaoRegime("regular", "ok"), limite=2)
+    regimes = [c(str(i)).regime for i in range(5)]
+    assert regimes == ["regular", "regular", None, None, None]
+    assert len(chamadas) == 2 and c.feitas == 2 and c.puladas == 3
