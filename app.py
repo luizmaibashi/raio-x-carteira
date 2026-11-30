@@ -344,12 +344,13 @@ def _mostrar_explicacao(saida: dict, fatos, origem: str) -> None:
         citados_txt = ", ".join(f"`{tok}`" for tok in rel["tokens_citados"]) or "nenhum número citado"
         mapa_txt = ", ".join(f"`{cid}` → {nome}" for cid, nome in fatos.nomes.items())
         st.markdown(
-            f"- **Status do guardrail:** aprovado (`0` divergências · cenário `{rel['chave_fatos']}`).\n"
+            f"- **Status do guardrail:** {'aprovado' if rel['aprovado'] else 'reprovado'} "
+            f"(`{len(rel['divergentes'])}` divergências · cenário `{rel['chave_fatos']}`).\n"
             f"- **Tokens numéricos extraídos e validados contra os fatos:** {citados_txt}.\n"
             f"- **Anonimização antes do envio ao LLM:** {mapa_txt} (os nomes reais ficam só localmente)."
         )
-        if saida.get("texto_original_ia"):
-            st.caption("Saída original do Gemini antes da edição humana de estilo (também 100% aprovada no verificador):")
+        if saida.get("texto_original_ia") and auditar(saida["texto_original_ia"], fatos)["aprovado"]:
+            st.caption("Saída original do Gemini antes da edição humana de estilo (também aprovada no verificador):")
             st.markdown(f"> {saida['texto_original_ia']['resumo']}")
         st.caption("Payload determinístico exato enviado ao modelo (somente números pré-calculados e IDs anônimos):")
         st.json(fatos.dados, expanded=False)
