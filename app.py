@@ -316,8 +316,12 @@ def _linha(df: pd.DataFrame, r_virada) -> alt.Chart:
                                              alt.Tooltip("v:Q", title=DIFERENCA, format=",.2f")])
                + _zero().encode(y="z:Q"))
     if r_virada is not None:   # onde a decisão troca de lado (cálculo exato, modelo.poder_de_preco_indiferenca)
-        camadas += alt.Chart(pd.DataFrame({"x": [float(r_virada)]})).mark_rule(
-            color=NEUTRO, strokeDash=[4, 4]).encode(x="x:Q")
+        marca = alt.Chart(pd.DataFrame({"x": [float(r_virada)], "rot": [f"vira em {pct(r_virada, 0)}"]}))
+        perto_da_borda = float(r_virada) > 0.75   # rótulo vai para o lado de dentro do gráfico
+        camadas += (marca.mark_rule(color=NEUTRO, strokeDash=[4, 4]).encode(x="x:Q")
+                    + marca.mark_text(align="right" if perto_da_borda else "left", dx=-6 if perto_da_borda else 6,
+                                      baseline="top", fontSize=12, fontWeight=500, color=NEUTRO)
+                    .encode(x="x:Q", y=alt.value(4), text="rot:N"))
     return _estilo(camadas.properties(height=280))
 
 
