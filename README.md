@@ -74,7 +74,35 @@ A carteira entra de três formas: exemplo pronto, CSV ou os XMLs das notas fisca
 
 ## Arquitetura
 
-Diagramas do fluxo de dados, dos módulos, das fronteiras de confiança e da sequência de um clique, cada um traduzido para o negócio: [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md).
+```mermaid
+flowchart LR
+    subgraph ENT["Entrada"]
+        EX["Perfil sintético"]
+        CSV["CSV"]
+        XML["XMLs de NFS-e<br/>CPF descartado"]
+    end
+    subgraph NUC["Cálculo determinístico, sem IA"]
+        DAS["das.py<br/>alíquota do DAS"]
+        MOD["modelo.py<br/>Simples puro × por fora<br/>cliente a cliente"]
+        LAC["lacunas.py<br/>pontos de atenção"]
+    end
+    subgraph SAI["Saída"]
+        TELA["Tela: veredito,<br/>preço a manter, gráficos"]
+        DOS["Dossiê .md<br/>para o contador"]
+        EXP["explicacao.py<br/>texto da IA com<br/>cada número conferido"]
+    end
+    ANX[("Tabelas da lei<br/>extraídas do Senado")] --> DAS
+    EX & CSV & XML --> MOD
+    DAS --> MOD --> LAC
+    MOD --> TELA & DOS & EXP
+    LAC --> TELA
+    EXP --> TELA
+    XML -. "só o CNPJ, se a pessoa marcar" .-> BR["BrasilAPI"]
+    EXP -. "só números e clientes como C1, C2..." .-> GM["Gemini"]
+    DAS -. "conferência 19 de 19" .-> RF["Motor aberto da Receita"]
+```
+
+Linhas tracejadas são serviços externos. Nome e faturamento dos clientes nunca saem da máquina. Visões detalhadas: [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md).
 
 | Módulo | O que faz |
 |---|---|
