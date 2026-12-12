@@ -62,8 +62,10 @@ SOBRE = ("Reforma tributária para prestador de serviço do Simples Nacional que
          "cliente a cliente, vale ficar no Simples puro ou recolher IBS/CBS por fora?")
 AVISO = "Protótipo do Hack Brasil 2026, só com dados sintéticos. Não é consultoria tributária."
 
-# Ordem na página: veredito, os dois controles que mais mexem nele, resultado e só depois a carteira editável.
-topo, area_controles, area_resultado, area_carteira = (st.container() for _ in range(4))
+# Ordem na página: veredito, a carteira editável logo abaixo (quem edita vê o veredito mudar), os dois controles
+# que mais mexem nele e o resultado. Teste com usuário em 12/12: com a tabela no fim da página, a edição
+# parecia não ter efeito.
+topo, area_carteira, area_controles, area_resultado = (st.container() for _ in range(4))
 
 
 def _topo(olho: str, veredito: str, apoio: str, nota: str = AVISO, selos: bool = False) -> None:
@@ -198,6 +200,9 @@ r = c_r.slider("Quanto do seu preço você consegue manter se recolher por fora?
 ano = c_ano.selectbox("Ano", ANOS, index=0)
 
 _secao(area_carteira, "Sua carteira", st.session_state.resumo or "Escolha uma entrada na barra lateral.")
+area_carteira.info("**Troque pelos seus clientes:** clique duas vezes numa célula, digite e aperte Enter. "
+                   "Para incluir um cliente, use a linha vazia no fim da tabela. A frase do topo muda na hora. "
+                   "Invente os nomes: não use CNPJ nem nome real.", icon=":material/edit:")
 editada = area_carteira.data_editor(
     # placeholder="": valor ausente (regime de PJ, que a nota não traz) aparece como célula vazia, não "None".
     st.session_state.carteira, num_rows="dynamic", width="stretch", hide_index=True, placeholder="",
