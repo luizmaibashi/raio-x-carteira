@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://luizmaibashi.github.io/raio-x-carteira/sitemap.xml

@@ -1,0 +1,28 @@
+# Raio-X da Carteira
+
+> Para prestadores de serviço do Simples Nacional que vendem para empresas: calcula, cliente a cliente, se vale a pena recolher IBS/CBS por fora do DAS em 2027. Gratuito, sem login, código aberto (MIT). Protótipo do Hack Brasil 2026 com dados sintéticos; não substitui um contador.
+
+## O que faz
+
+- Diz qual regime deixa mais dinheiro em 2027 (Simples puro ou IBS/CBS por fora) e quanto em reais por ano.
+- Mostra quanto do preço o prestador precisa manter para a troca compensar.
+- Mostra, cliente a cliente, quem rende e quem custa.
+- Aceita exemplo pronto, clientes digitados, CSV ou XML de NFS-e (padrão nacional).
+- Gera dossiê para o contador.
+
+## Exemplo
+
+Designer com R$ 300 mil por ano: recolher por fora custaria R$ 5.450,83 por ano; a conta vira mantendo 57% do preço. Prazo para cancelar a opção do 1º semestre de 2027: 20/12/2026.
+
+## Confiança
+
+- Nenhum número vem de IA; a IA só escreve explicação e um verificador confere cada número citado.
+- 19 de 19 casos conferem com as calculadoras de código aberto da Receita Federal.
+- Mais de 130 testes automatizados.
+
+## Links
+
+- [App](https://raio-x-carteira.streamlit.app)
+- [Código](https://github.com/luizmaibashi/raio-x-carteira)
+- [Premissas legais](https://github.com/luizmaibashi/raio-x-carteira/blob/main/docs/PREMISSAS.md)
+- [Vídeo](https://youtu.be/fA4TjPF1vAA)

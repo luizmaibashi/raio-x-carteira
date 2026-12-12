@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raio-X da Carteira: vale a pena recolher IBS/CBS por fora do Simples em 2027?</title>
+<meta name="description" content="Para prestadores de serviço do Simples Nacional que vendem para empresas: o Raio-X da Carteira calcula, cliente a cliente, se vale a pena recolher IBS/CBS por fora do DAS em 2027. Grátis, sem login, com conta conferida.">
+<link rel="canonical" href="https://luizmaibashi.github.io/raio-x-carteira/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Raio-X da Carteira">
+<meta property="og:description" content="Vale a pena recolher IBS/CBS por fora do Simples em 2027? A resposta sai cliente a cliente.">
+<meta property="og:url" content="https://luizmaibashi.github.io/raio-x-carteira/">
+<meta property="og:image" content="https://luizmaibashi.github.io/raio-x-carteira/tela.jpg">
+<meta property="og:locale" content="pt_BR">
+<meta name="theme-color" content="#f7f5f0">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Raio-X da Carteira",
+  "applicationCategory": "FinanceApplication",
+  "operatingSystem": "Web",
+  "inLanguage": "pt-BR",
+  "url": "https://luizmaibashi.github.io/raio-x-carteira/",
+  "sameAs": ["https://raio-x-carteira.streamlit.app", "https://github.com/luizmaibashi/raio-x-carteira"],
+  "description": "Calcula, cliente a cliente, se um prestador de serviço do Simples Nacional que vende para empresas deve recolher IBS/CBS por fora do DAS em 2027.",
+  "audience": {"@type": "BusinessAudience", "audienceType": "Prestadores de serviço do Simples Nacional que vendem para empresas"},
+  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "BRL"},
+  "license": "https://opensource.org/licenses/MIT"
+}
+</script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#1b1a17;background:#f7f5f0;line-height:1.55}
+a{color:#1b1a17}
+header,main,footer{max-width:960px;margin:0 auto;padding:0 20px}
+header{display:flex;justify-content:space-between;align-items:center;padding-top:18px;padding-bottom:18px;font-size:15px}
+nav a{margin-left:16px}
+h1{font-size:clamp(30px,5vw,48px);line-height:1.12;margin:28px 0 14px}
+h2{font-size:clamp(22px,3vw,30px);margin:48px 0 12px}
+h3{font-size:19px;margin:0 0 6px}
+p,li{font-size:18px}
+.r{color:#c73a39}
+.cta{display:inline-block;background:#22211e;color:#fff;text-decoration:none;padding:14px 22px;border-radius:6px;font-weight:600;margin:8px 12px 8px 0}
+.sec{background:transparent;color:#22211e;border:1px solid #22211e}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.card{background:#fff;border:1px solid #dcd7cb;border-radius:8px;padding:18px}
+.n{font-size:34px;font-weight:700}
+img{max-width:100%;height:auto;border:1px solid #dcd7cb;border-radius:8px}
+table{border-collapse:collapse;width:100%;background:#fff}
+th,td{border:1px solid #dcd7cb;padding:10px;text-align:left;font-size:16px}
+.note{background:#fff7dd;border-radius:8px;padding:14px 18px}
+figure{margin:0}
+html,body{overflow-x:hidden}
+header{flex-wrap:wrap;gap:8px}
+nav a{margin:0 12px 0 0}
+td,th{overflow-wrap:anywhere}
+@media (max-width:600px){th,td{padding:8px;font-size:14px}p,li{font-size:17px}}
+footer{padding-top:40px;padding-bottom:40px;font-size:14px;color:#5f5b52}
+</style>
+</head>
+<body>
+<header>
+<strong>Raio-X da Carteira</strong>
+<nav aria-label="Seções"><a href="#problema">Problema</a><a href="#como-funciona">Como funciona</a><a href="#confianca">Confiança</a><a href="#perguntas">Perguntas</a></nav>
+</header>
+
+<main>
+<section aria-labelledby="titulo">
+<h1 id="titulo">Vale a pena recolher IBS/CBS por fora do Simples em 2027? A resposta sai cliente a cliente.</h1>
+<p><strong>Para quem:</strong> prestador de serviço do Simples Nacional que vende para empresas, como designers, consultores e contadores.</p>
+<p><strong>O que entrega:</strong> uma frase com a decisão (ficar no Simples puro ou recolher por fora), quanto isso vale em reais por ano e quanto do preço é preciso manter para a conta virar.</p>
+<p><a class="cta" href="https://raio-x-carteira.streamlit.app">Abrir o Raio-X (grátis, sem login)</a><a class="cta sec" href="https://github.com/luizmaibashi/raio-x-carteira">Ver o código</a></p>
+<figure>
+<img src="tela.jpg" width="1200" height="733" alt="Tela do Raio-X da Carteira para uma designer: fique no Simples puro; recolher IBS/CBS por fora custaria R$ 5.450,83 por ano; preço a manter de 57%">
+<figcaption>Exemplo com dados sintéticos: uma designer que fatura R$ 300 mil por ano perderia R$ 5.450,83 por ano recolhendo por fora.</figcaption>
+</figure>
+</section>
+
+<section id="problema" aria-labelledby="h-problema">
+<h2 id="h-problema">O problema</h2>
+<p>A partir de 2027, quem contrata um prestador do Simples Nacional só aproveita como crédito a parte de IBS/CBS que está dentro do DAS, uma fatia pequena. Para dar crédito cheio ao cliente, o prestador pode recolher IBS/CBS por fora, sem sair do Simples. Só que aí ele paga mais imposto.</p>
+<p>Se compensa, depende de quem são os clientes: empresa do regime regular usa o crédito; empresa do Simples puro e pessoa física, não. As calculadoras comuns comparam regimes para a empresa inteira. O Raio-X olha <strong>cada cliente</strong>.</p>
+<p class="note"><strong>Prazo:</strong> a opção é semestral. Quem já optou por recolher por fora no 1º semestre de 2027 pode cancelar até <strong>20/12/2026</strong>.</p>
+</section>
+
+<section id="como-funciona" aria-labelledby="h-como">
+<h2 id="h-como">Como funciona</h2>
+<div class="grid">
+<div class="card"><h3>1. Informe a carteira</h3><p>Use um exemplo pronto, digite os clientes, envie uma planilha CSV ou os XMLs das notas fiscais de serviço (NFS-e, padrão nacional).</p></div>
+<div class="card"><h3>2. Veja o veredito</h3><p>Qual regime deixa mais dinheiro em 2027, quanto em reais e quanto do preço é preciso manter para a troca compensar.</p></div>
+<div class="card"><h3>3. Saiba com quem negociar</h3><p>O gráfico cliente a cliente mostra quem rende e quem custa se você recolher por fora.</p></div>
+<div class="card"><h3>4. Leve ao contador</h3><p>Baixe um dossiê com o veredito, a memória do DAS, a tabela por cliente e as premissas legais.</p></div>
+</div>
+
+<h2>Três exemplos, três respostas</h2>
+<table>
+<caption class="sr">Resultados em 2027, sem repassar imposto ao preço, com dados sintéticos</caption>
+<thead><tr><th>Perfil</th><th>Faturamento</th><th>Resultado</th></tr></thead>
+<tbody>
+<tr><td>Designer</td><td>R$ 300 mil</td><td>Fica no Simples puro: por fora custaria <strong class="r">R$ 5.450,83/ano</strong>. A conta vira mantendo 57% do preço.</td></tr>
+<tr><td>Consultora de TI</td><td>R$ 420 mil</td><td>Por fora rende <strong>R$ 503,15/ano</strong>, mas depende de um cliente que responde por 42,9% da receita.</td></tr>
+<tr><td>Contador (redução de 30%)</td><td>R$ 312 mil</td><td>Fica no Simples puro por <strong>R$ 365,61/ano</strong>; a conta vira mantendo 8% do preço.</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="confianca" aria-labelledby="h-confianca">
+<h2 id="h-confianca">Por que dá para confiar nos números</h2>
+<div class="grid">
+<div class="card"><div class="n">19/19</div><p>casos conferem com as calculadoras de código aberto da Receita Federal.</p></div>
+<div class="card"><div class="n">0</div><p>números gerados por IA. A IA só escreve a explicação, e um verificador descarta texto com número fora do cálculo.</p></div>
+<div class="card"><div class="n">130+</div><p>testes automatizados no repositório público.</p></div>
+</div>
+<ul>
+<li>Tabelas do Simples extraídas por script do texto oficial publicado pelo Senado, com data e assinatura (SHA-256) da fonte.</li>
+<li>Cada regra cita uma premissa legal (P01 a P23) com fonte e grau de certeza: <a href="https://github.com/luizmaibashi/raio-x-carteira/blob/main/docs/PREMISSAS.md">ver premissas</a>.</li>
+<li>Fora do escopo dá erro, não número aproximado (exemplo: receita acima de R$ 3,6 milhões).</li>
+<li>CPF é descartado na leitura das notas. Nome e faturamento dos clientes não saem da máquina.</li>
+</ul>
+</section>
+
+<section aria-labelledby="h-limites">
+<h2 id="h-limites">Limites que dizemos com clareza</h2>
+<ul>
+<li>Protótipo do Hack Brasil 2026, com dados sintéticos. Não substitui a análise de um contador.</li>
+<li>As premissas legais ainda não passaram por revisão profissional.</li>
+<li>A CBS de 2027 (11,3%) é a referência do TCU; o Senado pode fixar outro valor até 15/12/2026.</li>
+<li>O efeito do split payment no caixa aparece como alerta, não como número.</li>
+</ul>
+</section>
+
+<section id="perguntas" aria-labelledby="h-perguntas">
+<h2 id="h-perguntas">Perguntas frequentes</h2>
+<h3>O que é recolher IBS/CBS por fora do Simples?</h3>
+<p>É continuar no Simples Nacional, mas pagar IBS e CBS pelo regime regular, fora do DAS. O cliente empresa passa a aproveitar o crédito cheio, e o prestador paga mais imposto.</p>
+<h3>Quem deve usar o Raio-X?</h3>
+<p>Prestadores de serviço do Simples que vendem para empresas e precisam decidir a opção semestral, e os contadores que os atendem.</p>
+<h3>Preciso criar conta ou instalar algo?</h3>
+<p>Não. O app abre no navegador, sem login, já com um exemplo carregado.</p>
+<h3>Quanto custa?</h3>
+<p>O protótipo é gratuito e o código é aberto (licença MIT).</p>
+</section>
+</main>
+
+<footer>
+<p>Raio-X da Carteira · Hack Brasil 2026 · trilha Pagamentos e finanças · Time Maibashi.</p>
+<p><a href="https://raio-x-carteira.streamlit.app">App</a> · <a href="https://github.com/luizmaibashi/raio-x-carteira">Código</a> · <a href="https://youtu.be/fA4TjPF1vAA">Vídeo (menos de 3 min)</a> · <a href="llms.txt">llms.txt</a></p>
+</footer>
+</body>
+</html>
