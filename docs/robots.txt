@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://luizmaibashi.github.io/raio-x-carteira/sitemap.xml
+Sitemap: https://licionutri-sketch.github.io/raio-x-site/sitemap.xml
