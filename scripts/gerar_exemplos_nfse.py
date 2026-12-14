@@ -11,14 +11,17 @@ sys.path.insert(0, str(RAIZ))
 from tests.nfse_sintetica import nota_completa  # noqa: E402
 
 PASTA = RAIZ / "dados" / "exemplos" / "nfse"
-NOTAS = [
-    dict(dh="2026-02-10T09:00:00-03:00", vserv="10000.00", cnpj="11111111000100", nome="Indústria Alfa (sintético)"),
-    dict(dh="2026-05-10T09:00:00-03:00", vserv="10000.00", cnpj="11111111000100", nome="Indústria Alfa (sintético)"),
-    dict(dh="2026-06-15T09:00:00-03:00", vserv="6000.00", cnpj="22222222000100", nome="Comércio Beta (sintético)",
-         desc_incond="500.00"),
-    dict(dh="2026-07-01T09:00:00-03:00", vserv="1500.00", cpf="12345678900", nome="Pessoa física (sintético)"),
-    dict(dh="2026-08-01T09:00:00-03:00", vserv="1200.00", cpf="98765432111", nome="Pessoa física (sintético)"),
-]
+ALFA = dict(cnpj="11111111000100", nome="Indústria Alfa (sintético)")
+BETA = dict(cnpj="22222222000100", nome="Comércio Beta (sintético)")
+GAMA = dict(cnpj="33333333000100", nome="Loja Gama (sintético)")
+DELTA = dict(cnpj="44444444000100", nome="Clínica Delta (sintético)")
+PF1 = dict(cpf="12345678900", nome="Pessoa física (sintético)")
+PF2 = dict(cpf="98765432111", nome="Pessoa física (sintético)")
+# Somam R$ 240 mil. O regime de cada cliente e a folha ficam em dados/exemplos/nfse_dados.json.
+NOTAS = [dict(dh=f"2026-{dia}T09:00:00-03:00", vserv=v, **quem) for dia, v, quem in [
+    ("01-20", "30000.00", ALFA), ("02-10", "20000.00", GAMA), ("03-16", "30500.00", {**BETA, "desc_incond": "500.00"}),
+    ("04-14", "15000.00", PF1), ("05-11", "30000.00", ALFA), ("06-15", "25000.00", DELTA), ("07-13", "30000.00", BETA),
+    ("08-10", "20000.00", GAMA), ("09-14", "10000.00", PF2), ("10-13", "30000.00", ALFA)]]
 
 if __name__ == "__main__":
     for i, n in enumerate(NOTAS, 1):

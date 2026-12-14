@@ -6,7 +6,8 @@ coluna `tomador` pré-preenchida só onde o XML basta (pessoa física). O regime
 cada tomador PJ (regular, simples, simples_h, isento) não está na nota: fica em
 branco e o usuário completa; o leitor de CSV recusa linha em branco (regra 4).
 
-Campos lidos (leiaute nacional 1.01, conferido no XSD oficial de 09/02/2026; por nome local):
+Campos lidos (leiaute nacional 1.01, conferido no XSD oficial de 09/02/2026; o 1.02, de 08/12/2026,
+mantém os mesmos campos; por nome local):
   infNFSe/DPS/infDPS/dCompet                            competência (filtro de período, P22)
   infNFSe/DPS/infDPS/dhEmi                              emissão (só se faltar dCompet)
   infNFSe/DPS/infDPS/toma/{CNPJ|CPF|NIF|cNaoNIF|xNome}  tomador

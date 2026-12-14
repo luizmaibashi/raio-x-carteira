@@ -90,9 +90,9 @@ def test_exemplos_sinteticos_e_script(tmp_path):
     p = subprocess.run([sys.executable, str(RAIZ / "scripts" / "nfse_para_csv.py"),
                         str(RAIZ / "dados" / "exemplos" / "nfse"), str(saida)],
                        capture_output=True, text=True, check=True)
-    assert "5 notas" in p.stdout
+    assert "10 notas" in p.stdout
     linhas = saida.read_text(encoding="utf-8").splitlines()
-    assert linhas[0] == "cliente;valor_12m;tomador" and len(linhas) == 4
+    assert linhas[0] == "cliente;valor_12m;tomador" and len(linhas) == 6
 
 
 def test_nota_completa_do_leiaute_oficial():
@@ -119,4 +119,4 @@ def test_tomador_exterior_sem_nif_tambem_fica_fora():
 def test_exemplos_da_demo_sao_o_leiaute_completo():
     pasta = RAIZ / "dados" / "exemplos" / "nfse"
     r = ler_notas([(p.name, p.read_bytes()) for p in sorted(pasta.glob("*.xml"))])
-    assert r.notas_lidas == 5 and all(b"Signature" in p.read_bytes() for p in pasta.glob("*.xml"))
+    assert r.notas_lidas == 10 and all(b"Signature" in p.read_bytes() for p in pasta.glob("*.xml"))

@@ -47,9 +47,49 @@ def test_tela_com_exemplo_csv_mostra_resultado():
     assert any("só compensa" in md.value for md in at.markdown)
 
 
-def test_tela_com_xml_exige_regime_dos_pj():
+def test_notas_de_exemplo_chegam_ao_veredito():
+    """No teste com usuários, as notas de exemplo paravam em "Falta um dado" e ninguém via o resultado."""
     at = _app().run()
     _botao(at, "Carregar notas de exemplo (XML)").click().run()
+    assert not at.exception, at.exception
+    topo = next(md.value for md in at.markdown if 'class="rx-topo' in md.value)
+    assert "Notas de exemplo" in topo and "5 clientes" in topo and "R$" in topo
+    assert "Preço a manter" in [m.label for m in at.metric]
+    assert at.number_input(key="folha").value == 72_000
+    assert any("nas suas notas, você informa" in md.value for md in at.markdown)   # não passa por regime lido da nota
+
+
+def test_envio_de_arquivo_fica_no_corpo_da_pagina():
+    at = _app().run()
+    assert not at.sidebar.radio
+    for fonte in ("CSV", "XMLs de NFS-e"):
+        at.radio[0].set_value(fonte).run()
+        assert at.main.get("file_uploader") and not at.sidebar.get("file_uploader")
+
+
+def test_percentual_minimo_exibido_ja_compensa():
+    """"Pelo menos X%" arredondado para baixo mentia: Designer em 2033 vira em 48,3% e com 48% ainda perde."""
+    from raio_x.entrada import ler_carteira_csv
+    from raio_x.modelo import avaliar_carteira, poder_de_preco_indiferenca
+    from raio_x.painel import pct_minimo
+    assert (pct_minimo(D("0.483")), pct_minimo(D("0.55")), pct_minimo(D("0.98761"), 1)) == ("49%", "55%", "98,8%")
+    raiz = Path(APP).parent / "dados" / "exemplos"
+    for arquivo, folha, reducao in [("carteira_exemplo.csv", 90_000, False), ("perfis/contador.csv", 90_000, True)]:
+        clientes = ler_carteira_csv(raiz / arquivo)
+        for ano, t in t_por_ano("0.27", reducao).items():
+            minimo = int(pct_minimo(poder_de_preco_indiferenca(clientes, folha, ano, t)).rstrip("%"))
+            ganhos = [(lambda x: x.prestador_h - x.prestador_s)(avaliar_carteira(clientes, folha, ano, t, D(m) / 100))
+                      for m in (minimo - 1, minimo)]
+            assert ganhos[0] < 0 <= ganhos[1], (arquivo, ano, minimo)
+
+
+def test_tela_com_xml_exige_regime_dos_pj():
+    """Nota enviada pelo visitante: a NFS-e não diz o regime, e o protótipo não chuta."""
+    from tests.nfse_sintetica import nota
+    xml = nota("N1", "2026-03-01T10:00:00-03:00", "150000.00", cnpj="11111111000100", nome="Alfa").encode()
+    at = _app().run()
+    at.radio[0].set_value("XMLs de NFS-e").run()
+    at.file_uploader[0].set_value([("n1.xml", xml, "text/xml")]).run()
     assert not at.exception
     assert any("Informe o regime" in w.value for w in at.warning)
     # C12: regime ainda não informado aparece como célula vazia na tabela, não escrito "None".

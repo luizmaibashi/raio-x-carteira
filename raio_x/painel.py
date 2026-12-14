@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import ROUND_CEILING, ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 from raio_x.modelo import Cliente, ResultadoCarteira, aliquota_t, avaliar_carteira
@@ -72,6 +72,12 @@ def pct(v, casas: int = 2) -> str:
     return f"{float(v) * 100:.{casas}f}%".replace(".", ",")
 
 
+def pct_minimo(v, casas: int = 0) -> str:
+    """Percentual de "pelo menos X": arredonda para cima, senão quem usa exatamente X ainda perde."""
+    exato = (Decimal(v) * 100).quantize(Decimal("1e-9"), ROUND_HALF_UP)   # tira o ruído da última casa da divisão
+    return f"{exato.quantize(Decimal(1).scaleb(-casas), ROUND_CEILING)}%".replace(".", ",")
+
+
 def ler_conferencia(caminho: Path) -> dict | None:
     """Conferência gravada por scripts/gravar_conferencia.py (respostas do motor da Receita, com data)."""
     try:
@@ -122,7 +128,7 @@ def gerar_dossie_contador(clientes: list[Cliente], folha12, ano: int, t, r, k=0,
 
     g0 = avaliar_carteira(clientes, folha12, ano, t, 0, k)   # mesma regra do "já compensa" da tela
     virada_txt = ("já compensa mantendo 0%" if g0.prestador_h >= g0.prestador_s
-                  else (pct(r_virada, 0) if r_virada is not None else "não compensa nem mantendo 100%"))
+                  else (pct_minimo(r_virada) if r_virada is not None else "não compensa nem mantendo 100%"))
     titulo_perfil = f" ({perfil})" if perfil else ""
     linhas = [
         f"# Raio-X da Carteira{titulo_perfil}: {ano}",
@@ -134,7 +140,7 @@ def gerar_dossie_contador(clientes: list[Cliente], folha12, ano: int, t, r, k=0,
         f"- **Líquido anual no Simples puro (S):** {brl(res.prestador_s)}",
         f"- **Líquido anual com IBS/CBS por fora (H):** {brl(res.prestador_h)} (diferença: {brl(ganho)})",
         f"- **Receita de clientes com crédito:** {pct(1 - res.peso_sem_credito, 1)}"
-        + (f" (mínimo para empatar neste cenário: {pct(s, 1)})" if s is not None else ""),
+        + (f" (mínimo para empatar neste cenário: {pct_minimo(s, 1)})" if s is not None else ""),
         f"- **Preço mínimo a manter para a troca empatar (r*):** {virada_txt}",
     ]
     if ano == 2027:

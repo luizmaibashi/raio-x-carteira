@@ -9,7 +9,7 @@ Hack Brasil 2026 · trilha Pagamentos e finanças
 - **Demo:** https://raio-x-carteira.streamlit.app (abre com dados sintéticos, sem login e sem instalar nada)
 - **Vídeo (menos de 3 min):** https://youtu.be/fA4TjPF1vAA (gravado em novembro, com a CBS de 11,3% estimada pelo TCU; os valores de hoje usam os 10,5% fixados pelo Senado)
 
-![Tela do Raio-X no perfil sintético Designer: veredito, receita com crédito, preço a manter e carteira editável](docs/tela_designer.png)
+![Tela do Raio-X no perfil sintético Designer: veredito, receita com crédito, preço a manter e entrada dos clientes](docs/tela_designer.png)
 
 <details>
 <summary><b>English summary</b></summary>

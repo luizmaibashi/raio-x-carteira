@@ -18,7 +18,7 @@ from decimal import Decimal, InvalidOperation
 
 from raio_x.das import calcular
 from raio_x.modelo import Cliente, avaliar_carteira, poder_de_preco_indiferenca
-from raio_x.painel import brl, pct
+from raio_x.painel import brl, pct, pct_minimo
 
 # Gemini estável mais barato na lista oficial (US$ 0,25 / 1,50 por milhão de tokens; consultada em 18/11/2026).
 MODELO = "gemini-3.1-flash-lite"
@@ -109,8 +109,8 @@ def montar_fatos(clientes: list[Cliente], folha12, ano: int, t, r, k=0, reducao_
         "fica_com_voce_recolhendo_por_fora": brl(res.prestador_h),
         "parte_do_preco_que_voce_mantem": pct(r, 0),
         "receita_de_clientes_com_credito": pct(1 - res.peso_sem_credito, 1),
-        "receita_com_credito_minima_para_compensar": pct(s, 1) if s is not None else "não se aplica",
-        "parte_do_preco_a_manter_para_compensar": pct(r_virada, 0) if r_virada is not None else "não se aplica",
+        "receita_com_credito_minima_para_compensar": pct_minimo(s, 1) if s is not None else "não se aplica",
+        "parte_do_preco_a_manter_para_compensar": pct_minimo(r_virada) if r_virada is not None else "não se aplica",
         "aliquota_ibs_cbs_por_fora": pct(t) + (" (com redução de 30%)" if reducao_30 else ""),
         "aliquota_efetiva_do_das": pct(res.a),
         "ibs_cbs_dentro_do_das": pct(res.c, 3),

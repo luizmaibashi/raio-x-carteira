@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import html
 import io
 import json
 import os
@@ -41,12 +42,13 @@ from raio_x.modelo import avaliar_carteira, linha_do_tempo, poder_de_preco_indif
 from raio_x.cnpj import LIMITE_CONSULTAS
 from raio_x.nfse import ErroNFSe, ler_notas
 from raio_x.painel import (ANOS, DIFERENCA, PRAZO_CANCELAMENTO, PROXIMA_JANELA, brl, caso_conferido,
-                           gerar_dossie_contador, ler_conferencia, pct, sensibilidade_r, t_por_ano, tabela_clientes)
+                           gerar_dossie_contador, ler_conferencia, pct, pct_minimo, sensibilidade_r, t_por_ano, tabela_clientes)
 
 RAIZ = Path(__file__).resolve().parent
 EXEMPLOS = RAIZ / "dados" / "exemplos"
 PERFIS = {p["nome"]: p for p in json.loads((EXEMPLOS / "perfis.json").read_text(encoding="utf-8"))}
-EXEMPLO_XML = RAIZ / "dados" / "exemplos" / "nfse"
+EXEMPLO_XML = EXEMPLOS / "nfse"
+EXEMPLO_XML_DADOS = EXEMPLOS / "nfse_dados.json"   # o que a nota não traz: regime e folha, fictícios
 CONFERENCIA = RAIZ / "dados" / "conferencia_receita.json"
 EXPLICACOES = RAIZ / "dados" / "explicacoes_ia.json"
 OPCOES_TOMADOR = list(TOMADORES_CREDITO)
@@ -60,10 +62,10 @@ SOBRE = ("Reforma tributária para prestador de serviço do Simples Nacional que
          "cliente a cliente, vale ficar no Simples puro ou recolher IBS/CBS por fora?")
 AVISO = "Protótipo do Hack Brasil 2026, só com dados sintéticos. Não é consultoria tributária."
 
-# Ordem na página: veredito, a carteira editável logo abaixo (quem edita vê o veredito mudar), os dois controles
+# Ordem na página: veredito, a entrada dos clientes, a carteira editável logo abaixo (quem edita vê o veredito mudar), os dois controles
 # que mais mexem nele e o resultado. Teste com usuário em 12/12: com a tabela no fim da página, a edição
 # parecia não ter efeito.
-topo, area_carteira, area_controles, area_resultado = (st.container() for _ in range(4))
+topo, area_entrada, area_carteira, area_controles, area_resultado = (st.container() for _ in range(5))
 
 
 def _topo(olho: str, veredito: str, apoio: str, nota: str = AVISO, selos: bool = False) -> None:
@@ -123,27 +125,42 @@ def _carregar_perfil() -> None:
     st.session_state.prazo = int(p.get("prazo_dias", 30))
 
 
+def _carregar_notas_exemplo() -> None:
+    """Notas sintéticas com o regime já preenchido, para a demonstração chegar ao veredito.
+
+    Nota enviada pelo visitante continua sem regime: o protótipo não chuta se o cliente toma crédito.
+    """
+    d = json.loads(EXEMPLO_XML_DADOS.read_text(encoding="utf-8"))
+    df, resumo = _df_de_xml([(p.name, p.read_bytes()) for p in sorted(EXEMPLO_XML.glob("*.xml"))])
+    df["tomador"] = df["tomador"].fillna(df["cliente"].map(d["regimes"]))
+    _carregar(df, resumo + " A nota não traz o regime do cliente: aqui ele veio preenchido porque o exemplo é "
+              "fictício; nas suas notas, você informa.", "Notas de exemplo")
+    st.session_state.folha, st.session_state.reducao = float(d["folha12"]), d["reducao_30"]
+    st.session_state.prazo = int(d["prazo_dias"])
+
+
 if "carteira" not in st.session_state:   # abre já com um perfil sintético: a tela nunca começa vazia
     st.session_state.perfil = next(iter(PERFIS))
     _carregar_perfil()
 
-with st.sidebar:
-    st.header("1. Sua carteira")
-    fonte = st.radio("Como entrar com os clientes", ["Exemplo sintético", "CSV", "XMLs de NFS-e"], index=0)
-    erro_entrada, arquivo = None, "o arquivo"
+# Entrada no corpo da página: no teste de 12/12, três pessoas não acharam o envio de arquivo na barra lateral.
+erro_entrada, arquivo = None, "o arquivo"
+with area_entrada:
+    _secao(st, "Sua carteira", "Comece por um exemplo ou envie os seus clientes.")
+    fonte = st.radio("Como entrar com os clientes", ["Exemplo sintético", "CSV", "XMLs de NFS-e"], index=0,
+                     horizontal=True)
     try:
         if fonte == "Exemplo sintético":
-            st.selectbox("Perfil", list(PERFIS), key="perfil", on_change=_carregar_perfil,
-                         help="Três prestadores sintéticos com respostas diferentes.")
-            if st.button("Recarregar perfil", width="stretch"):
+            c_perfil, c_recarregar, c_notas = st.columns([2, 1, 1], vertical_alignment="bottom")
+            c_perfil.selectbox("Perfil", list(PERFIS), key="perfil", on_change=_carregar_perfil,
+                               help="Três prestadores sintéticos com respostas diferentes.")
+            if c_recarregar.button("Recarregar perfil", width="stretch"):
                 _carregar_perfil()
-            if st.button("Carregar notas de exemplo (XML)", width="stretch",
-                         help="Carrega 5 XMLs sintéticos de NFS-e, como se fossem as suas notas emitidas."):
-                arqs = [(p.name, p.read_bytes()) for p in sorted(EXEMPLO_XML.glob("*.xml"))]
-                _carregar(*_df_de_xml(arqs))
+            if c_notas.button("Carregar notas de exemplo (XML)", width="stretch",
+                              help="Carrega XMLs sintéticos de NFS-e, como se fossem as suas notas emitidas."):
+                _carregar_notas_exemplo()
         elif fonte == "CSV":
-            st.caption("Colunas: `cliente;valor_12m;tomador`")
-            up = st.file_uploader("Arquivo CSV", type=["csv"])
+            up = st.file_uploader("Arquivo CSV, com as colunas `cliente;valor_12m;tomador`", type=["csv"])
             if up is not None and st.session_state.get("_csv") != up.file_id:
                 arquivo = up.name
                 _carregar(_df_de_csv(up.getvalue().decode("utf-8-sig")), f"{up.name} carregado.")
@@ -170,7 +187,8 @@ with st.sidebar:
         erro_entrada = f"Não deu para ler {arquivo}: {e}"
         st.error(erro_entrada)
 
-    st.header("2. Sua empresa")
+with st.sidebar:
+    st.header("Sua empresa")
     folha = st.number_input("Folha + pró-labore + encargos, 12 meses (R$)", min_value=0.0, step=1_000.0,
                             format="%.0f", key="folha")
     reducao = st.checkbox("Profissão regulamentada com redução de 30% (ex.: economista, contador)", key="reducao")
@@ -179,7 +197,7 @@ with st.sidebar:
     k = st.number_input("Créditos de IBS/CBS das suas compras se recolher por fora, 12 meses (R$)", min_value=0.0, value=0.0,
                         step=100.0, format="%.0f")
 
-    st.header("3. Cenário")
+    st.header("Cenário")
     t33 = st.slider("CBS + IBS em 2033 (cenário, %)", 20, 32, 27, 1, format="%d%%",
                     help="Não há alíquota oficial de IBS ainda. O modelo usa estimativas de 26% a 28%. "
                          "Só 2027 (10,5%, Resolução do Senado 61/2026) é referência oficial.") / 100
@@ -191,13 +209,13 @@ if erro_entrada:
 
 # Os dois controles que mais mudam a resposta ficam junto do veredito (no celular a barra lateral começa fechada).
 c_r, c_ano = area_controles.columns([3, 1], gap="large")
-r = c_r.slider("Quanto do seu preço você consegue manter se recolher por fora?", 0, 100, 0, 5, format="%d%%",
+r = c_r.slider("Quanto do seu preço você consegue manter se recolher por fora?", 0, 100, 0, 1, format="%d%%",
                help="0%: você baixa o preço até o cliente pagar o mesmo de antes (ele dita o preço). "
                     "100%: você mantém o preço de hoje e o imposto vai por cima; o cliente absorve a diferença. "
                     "No modelo, é o poder de preço r.") / 100
 ano = c_ano.selectbox("Ano", ANOS, index=0)
 
-_secao(area_carteira, "Sua carteira", st.session_state.resumo or "Escolha uma entrada na barra lateral.")
+area_carteira.markdown(f'<p class="rx-sub">{html.escape(st.session_state.resumo)}</p>', unsafe_allow_html=True)
 area_carteira.info("**Troque pelos seus clientes:** clique duas vezes numa célula, digite e aperte Enter. "
                    "Para incluir um cliente, use a linha vazia no fim da tabela. A frase do topo muda na hora. "
                    "Invente os nomes: não use CNPJ nem nome real.", icon=":material/edit:")
@@ -214,7 +232,7 @@ editada = area_carteira.data_editor(
 
 if editada.empty:
     _topo("Raio-X da Carteira", "Quanto a reforma muda, cliente a cliente.", SOBRE)
-    area_resultado.info("A carteira está vazia. Carregue o exemplo na barra lateral ou inclua clientes na tabela.")
+    area_resultado.info("A carteira está vazia. Carregue um exemplo acima ou inclua clientes na tabela.")
     st.stop()
 
 faltando = editada[editada["tomador"].isna() | (editada["tomador"].astype(str).str.strip() == "")]
@@ -319,7 +337,7 @@ def _linha(df: pd.DataFrame, r_virada) -> alt.Chart:
                                              alt.Tooltip("v:Q", title=DIFERENCA, format=",.2f")])
                + _zero().encode(y="z:Q"))
     if r_virada is not None:   # onde a decisão troca de lado (cálculo exato, modelo.poder_de_preco_indiferenca)
-        marca = alt.Chart(pd.DataFrame({"x": [float(r_virada)], "rot": [f"vira em {pct(r_virada, 0)}"]}))
+        marca = alt.Chart(pd.DataFrame({"x": [float(r_virada)], "rot": [f"vira em {pct_minimo(r_virada)}"]}))
         perto_da_borda = float(r_virada) > 0.75   # rótulo vai para o lado de dentro do gráfico
         camadas += (marca.mark_rule(color=NEUTRO, strokeDash=[4, 4]).encode(x="x:Q")
                     + marca.mark_text(align="right" if perto_da_borda else "left", dx=-6 if perto_da_borda else 6,
@@ -426,10 +444,10 @@ if s is None:
     frase = (f"Mantendo {r_pct} do preço, recolher por fora " + ("ganha" if ganho > 0 else "perde") +
              " do Simples puro em qualquer composição de carteira.")
 else:
-    frase = (f"Mantendo {r_pct} do preço, recolher por fora só compensa se pelo menos <b>{pct(s, 1)}</b> da sua "
+    frase = (f"Mantendo {r_pct} do preço, recolher por fora só compensa se pelo menos <b>{pct_minimo(s, 1)}</b> da sua "
              f"receita vier de clientes que aproveitam o crédito. Hoje são <b>{pct(1 - res.peso_sem_credito, 1)}</b>.")
 if ganho < 0 and r_virada is not None:
-    frase += f" Com a sua carteira, você precisaria manter pelo menos <b>{pct(r_virada, 0)}</b> do preço."
+    frase += f" Com a sua carteira, você precisaria manter pelo menos <b>{pct_minimo(r_virada)}</b> do preço."
 _topo(" · ".join(x for x in ("Raio-X da Carteira", st.session_state.get("perfil_ativo"),
                                   f"{len(clientes)} clientes", str(ano)) if x), veredito, frase,
       f"CBS + IBS por fora (t) {pct(t)}, {oficial}. {AVISO}", selos=True)
@@ -448,7 +466,7 @@ with area_resultado:
                 help="Parte da receita vinda de clientes que aproveitam o crédito de IBS/CBS (empresas do regime "
                      "regular ou do Simples que recolhe por fora).")
     m[3].metric("Preço a manter",
-                "já compensa" if ja_compensa else (pct(r_virada, 0) if r_virada is not None else "nenhum"),
+                "já compensa" if ja_compensa else (pct_minimo(r_virada) if r_virada is not None else "nenhum"),
                 border=True,
                 help="Menor parte do preço de hoje que você precisa manter para recolher por fora empatar com o "
                      "Simples puro, nesta carteira e neste ano. \"Nenhum\": nem mantendo 100% compensa.")

@@ -21,7 +21,7 @@ import xmlschema
 
 RAIZ = Path(__file__).resolve().parent.parent
 URL = ("https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual/"
-       "nfse-esquemas_xsd-v1-01-20260209.zip")
+       "esquemas-xsd-v1.01-20260209.zip/@@download/file")
 SHA256 = "e7935cbd9470527c6cc32984c1b2263e614183bf0139ce2733eaaed2de9a8072"   # lido em 18/11/2026
 SERIE_OFICIAL, SERIE_CORRIGIDA = 'value="^0{0,4}\\d{1,5}$"', 'value="0{0,4}\\d{1,5}"'
 

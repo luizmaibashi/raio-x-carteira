@@ -41,6 +41,7 @@ PISTAS = [
     (r"prazos?.*opç|opç.*(?:prazo|regime regular)|cancelamento", "P02, P03"),
     (r"CGSN nº (?:140|190)\b|Anexo (?:20|22|XX|XXII)\b", "P14, P15, P16, P17, P18, P22, P23"),
     (r"CGSN nº 186\b", "P02, P03"),
+    (r"NFS-e|Nota Fiscal de Serviço", "P19, P22"),
     (r"split|liquidação financeira", "P07"),
     (r"não cumulatividade|crédito", "P04, P05"),
     (r"regulamenta o Imposto sobre Bens|Regulamento do IBS", "P04, P05, P07, P08, P21"),

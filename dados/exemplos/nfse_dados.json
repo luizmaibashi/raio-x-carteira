@@ -1,0 +1,12 @@
+{
+  "_": "Fictício, como as notas de dados/exemplos/nfse. É o que a NFS-e não traz e o prestador informa.",
+  "regimes": {
+    "Indústria Alfa (sintético)": "regular",
+    "Comércio Beta (sintético)": "regular",
+    "Loja Gama (sintético)": "simples",
+    "Clínica Delta (sintético)": "simples_h"
+  },
+  "folha12": 72000,
+  "reducao_30": false,
+  "prazo_dias": 30
+}
