@@ -23,8 +23,8 @@ URL_SIMPLES = os.environ.get("RECEITA_SIMPLES_URL", "http://localhost:8082/api")
 CENTAVO = Decimal("0.01")
 CASAS_PERCENTUAL_SN = Decimal("0.0001")  # o motor do Simples lê pCBSSN/pIBSSN com 4 casas
 
-# P13: 2027 = CBS de referência 11,3% − 0,1 p.p. + IBS de teste 0,05% UF + 0,05% município.
-ALIQUOTAS_NOMINAIS_2027 = {"cbs": Decimal("11.2"), "ibsEstadual": Decimal("0.05"),
+# P13: 2027 = CBS de referência 10,5% − 0,1 p.p. + IBS de teste 0,05% UF + 0,05% município.
+ALIQUOTAS_NOMINAIS_2027 = {"cbs": Decimal("10.4"), "ibsEstadual": Decimal("0.05"),
                            "ibsMunicipal": Decimal("0.05")}
 # P11: consultoria em gestão financeira; CST 200 / cClassTrib 200052 = redução de 30%.
 NBS_CONSULTORIA = "114011200"

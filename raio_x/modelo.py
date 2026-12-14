@@ -1,7 +1,7 @@
 """Modelo econômico S × H por cliente e por carteira (MODELO_ECONOMICO.md).
 
 S = Simples puro (IBS/CBS dentro do DAS); H = IBS/CBS por fora (regime regular).
-Determinístico. Grandezas em fração (Decimal("0.113") = 11,3%), valores em reais.
+Determinístico. Grandezas em fração (Decimal("0.105") = 10,5%), valores em reais.
 
 Fora do modelo (limitações registradas, sem número): efeito de caixa do split
 payment e do prazo de recebimento (P07, P08); IR do sócio; mudança de faixa do
@@ -15,10 +15,10 @@ from decimal import Decimal
 from raio_x.das import ForaDoEscopo, calcular
 
 CEM = Decimal(100)
-# P13: CBS de referência 2027 = 11,3% (TCU), com IBS de teste de 0,1% e CBS −0,1 p.p.
-# Parâmetro até a resolução do Senado (prazo 15/12/2026). Outros anos: sem alíquota
-# de referência publicada, o chamador informa t como cenário.
-T_REFERENCIA = {2027: Decimal("0.113")}
+# P13: CBS de referência 2027 = 10,5% (Resolução do Senado nº 61, de 10/12/2026), cobrada a 10,4%
+# (−0,1 p.p.) mais IBS de teste de 0,1%. Outros anos: sem alíquota de referência publicada,
+# o chamador informa t como cenário.
+T_REFERENCIA = {2027: Decimal("0.105")}
 # P06/P11: redução de 30% para profissão intelectual regulamentada (cClassTrib 200052).
 REDUCAO_PROFISSAO = Decimal("0.30")
 

@@ -12,12 +12,13 @@
 
 ## Exemplo
 
-Designer com R$ 300 mil por ano: recolher por fora custaria R$ 5.450,83 por ano; a conta vira mantendo 57% do preço. Prazo para cancelar a opção do 1º semestre de 2027: 20/12/2026.
+Designer com R$ 300 mil por ano: recolher por fora custaria R$ 5.026,00 por ano; a conta vira mantendo 55% do preço. Prazo para cancelar a opção do 1º semestre de 2027: 20/12/2026.
 
 ## Confiança
 
 - Nenhum número vem de IA; a IA só escreve explicação e um verificador confere cada número citado.
-- 19 de 19 casos conferem com as calculadoras de código aberto da Receita Federal.
+- As calculadoras de código aberto da Receita Federal confirmam os valores de CBS e IBS da nota em 19 casos; os percentuais vêm das tabelas da lei.
+- CBS de referência de 2027: 10,5% (Resolução do Senado nº 61/2026).
 - Mais de 130 testes automatizados.
 
 ## Links

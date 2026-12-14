@@ -5,6 +5,7 @@ informado pelo usuário, e a tela diz isso.
 """
 from __future__ import annotations
 
+import datetime as dt
 import json
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
@@ -15,6 +16,10 @@ from raio_x.modelo import Cliente, ResultadoCarteira, aliquota_t, avaliar_cartei
 FRACAO_IBS = {2027: Decimal(0), 2028: Decimal(0), 2029: Decimal("0.1"), 2030: Decimal("0.2"),
               2031: Decimal("0.3"), 2032: Decimal("0.4"), 2033: Decimal(1)}
 ANOS = tuple(FRACAO_IBS)
+# P03: último dia para cancelar a opção por fora do 1º semestre de 2027.
+PRAZO_CANCELAMENTO = dt.date(2026, 12, 20)
+PROXIMA_JANELA = ("a próxima opção por recolher por fora é em março de 2027, vale para o 2º semestre de 2027 e pode "
+                  "ser cancelada de 1º a 31 de maio de 2027")
 # Por fora (H) menos Simples puro (S), do ponto de vista do prestador.
 DIFERENCA = "Diferença para você"
 
@@ -94,7 +99,7 @@ def _celula(texto) -> str:
 
 def gerar_dossie_contador(clientes: list[Cliente], folha12, ano: int, t, r, k=0,
                           reducao_30: bool = False, achadas: list = (),
-                          perfil: str | None = None) -> str:
+                          perfil: str | None = None, hoje: dt.date | None = None) -> str:
     """Gera dossiê determinístico em Markdown para enviar ao contador (zero número de LLM)."""
     from raio_x.das import calcular
     from raio_x.modelo import poder_de_preco_indiferenca
@@ -106,7 +111,7 @@ def gerar_dossie_contador(clientes: list[Cliente], folha12, ano: int, t, r, k=0,
     ganho = res.prestador_h - res.prestador_s
     s = res.indiferenca_peso_com_credito
     cred = {c.nome: c.cred for c in clientes}
-    oficial = "referência oficial TCU (P13)" if ano == 2027 else "cenário simulado de transição (P01)"
+    oficial = "referência oficial, Resolução do Senado 61/2026 (P13)" if ano == 2027 else "cenário simulado de transição (P01)"
 
     if ganho > 0:
         veredito = f"**Recolher IBS/CBS por fora** rende **{brl(ganho)} a mais por ano** que o Simples puro."
@@ -133,12 +138,14 @@ def gerar_dossie_contador(clientes: list[Cliente], folha12, ano: int, t, r, k=0,
         f"- **Preço mínimo a manter para a troca empatar (r*):** {virada_txt}",
     ]
     if ano == 2027:
-        linhas.append(
-            "- **Prazo regulatório (P03):** quem optou antecipadamente por recolher IBS/CBS por fora no "
-            "1º semestre de 2027 pode cancelar até **20/12/2026**; próxima janela em março de 2027."
-        )
+        if (hoje or dt.date.today()) <= PRAZO_CANCELAMENTO:
+            linhas.append("- **Prazo regulatório (P03):** quem optou antecipadamente por recolher IBS/CBS por fora no "
+                          f"1º semestre de 2027 pode cancelar até **20/12/2026**; {PROXIMA_JANELA}.")
+        else:
+            linhas.append("- **Prazo regulatório (P03):** o cancelamento da opção do 1º semestre de 2027 encerrou em "
+                          f"20/12/2026; {PROXIMA_JANELA}.")
 
-    teto_txt = "; teto de 5% do ISS aplicado (P16)" if das.teto_iss_aplicado else ""
+    teto_txt = "; teto do ISS aplicado (P16)" if das.teto_iss_aplicado else ""
     red_txt = " com redução de 30% para profissão regulamentada (P06/P11)" if reducao_30 else ""
     linhas += [
         "",
@@ -170,7 +177,7 @@ def gerar_dossie_contador(clientes: list[Cliente], folha12, ano: int, t, r, k=0,
         "",
         "## 5. Governança do cálculo",
         f"- Premissas legais aplicadas: {prems}.",
-        "- Todos os valores acima vêm de código determinístico (tabelas geradas do texto oficial do Senado e conferidas no motor aberto da Receita Federal).",
+        "- Todos os valores acima vêm de código determinístico, com tabelas geradas do texto oficial da lei. O motor aberto da Receita Federal confere a multiplicação do valor da nota pelos percentuais de CBS e IBS, não os percentuais.",
         "",
     ]
     return "\n".join(linhas)

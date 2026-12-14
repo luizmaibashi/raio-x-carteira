@@ -72,8 +72,8 @@ footer{padding-top:40px;padding-bottom:40px;font-size:14px;color:#5f5b52}
 <p><strong>O que entrega:</strong> uma frase com a decisão (ficar no Simples puro ou recolher por fora), quanto isso vale em reais por ano e quanto do preço é preciso manter para a conta virar.</p>
 <p><a class="cta" href="https://raio-x-carteira.streamlit.app">Abrir o Raio-X (grátis, sem login)</a><a class="cta sec" href="https://github.com/luizmaibashi/raio-x-carteira">Ver o código</a></p>
 <figure>
-<img src="tela.jpg" width="1200" height="733" alt="Tela do Raio-X da Carteira para uma designer: fique no Simples puro; recolher IBS/CBS por fora custaria R$ 5.450,83 por ano; preço a manter de 57%">
-<figcaption>Exemplo com dados sintéticos: uma designer que fatura R$ 300 mil por ano perderia R$ 5.450,83 por ano recolhendo por fora.</figcaption>
+<img src="tela.jpg" width="1200" height="733" alt="Tela do Raio-X da Carteira para uma designer: fique no Simples puro; recolher IBS/CBS por fora custaria R$ 5.026,00 por ano; preço a manter de 55%">
+<figcaption>Exemplo com dados sintéticos: uma designer que fatura R$ 300 mil por ano perderia R$ 5.026,00 por ano recolhendo por fora.</figcaption>
 </figure>
 </section>
 
@@ -98,9 +98,9 @@ footer{padding-top:40px;padding-bottom:40px;font-size:14px;color:#5f5b52}
 <caption class="sr">Resultados em 2027, sem repassar imposto ao preço, com dados sintéticos</caption>
 <thead><tr><th>Perfil</th><th>Faturamento</th><th>Resultado</th></tr></thead>
 <tbody>
-<tr><td>Designer</td><td>R$ 300 mil</td><td>Fica no Simples puro: por fora custaria <strong class="r">R$ 5.450,83/ano</strong>. A conta vira mantendo 57% do preço.</td></tr>
-<tr><td>Consultora de TI</td><td>R$ 420 mil</td><td>Por fora rende <strong>R$ 503,15/ano</strong>, mas depende de um cliente que responde por 42,9% da receita.</td></tr>
-<tr><td>Contador (redução de 30%)</td><td>R$ 312 mil</td><td>Fica no Simples puro por <strong>R$ 365,61/ano</strong>; a conta vira mantendo 8% do preço.</td></tr>
+<tr><td>Designer</td><td>R$ 300 mil</td><td>Fica no Simples puro: por fora custaria <strong class="r">R$ 5.026,00/ano</strong>. A conta vira mantendo 55% do preço.</td></tr>
+<tr><td>Consultora de TI</td><td>R$ 420 mil</td><td>Por fora rende <strong>R$ 502,91/ano</strong>, mas depende de um cliente que responde por 42,9% da receita.</td></tr>
+<tr><td>Contador (redução de 30%)</td><td>R$ 312 mil</td><td>Fica no Simples puro por <strong>R$ 311,54/ano</strong>; a conta vira mantendo 7% do preço.</td></tr>
 </tbody>
 </table>
 </section>
@@ -108,12 +108,12 @@ footer{padding-top:40px;padding-bottom:40px;font-size:14px;color:#5f5b52}
 <section id="confianca" aria-labelledby="h-confianca">
 <h2 id="h-confianca">Por que dá para confiar nos números</h2>
 <div class="grid">
-<div class="card"><div class="n">19/19</div><p>casos conferem com as calculadoras de código aberto da Receita Federal.</p></div>
+<div class="card"><div class="n">19</div><p>casos em que a calculadora aberta da Receita Federal confirma os valores de CBS e IBS da nota. Os percentuais vêm das tabelas da lei.</p></div>
 <div class="card"><div class="n">0</div><p>números gerados por IA. A IA só escreve a explicação, e um verificador descarta texto com número fora do cálculo.</p></div>
 <div class="card"><div class="n">130+</div><p>testes automatizados no repositório público.</p></div>
 </div>
 <ul>
-<li>Tabelas do Simples extraídas por script do texto oficial publicado pelo Senado, com data e assinatura (SHA-256) da fonte.</li>
+<li>Tabelas do Simples extraídas por script do texto oficial da lei, com data e assinatura (SHA-256) da fonte.</li>
 <li>Cada regra cita uma premissa legal (P01 a P23) com fonte e grau de certeza: <a href="https://github.com/luizmaibashi/raio-x-carteira/blob/main/docs/PREMISSAS.md">ver premissas</a>.</li>
 <li>Fora do escopo dá erro, não número aproximado (exemplo: receita acima de R$ 3,6 milhões).</li>
 <li>CPF é descartado na leitura das notas. A IA recebe os clientes como C1, C2, sem o nome.</li>
@@ -125,7 +125,7 @@ footer{padding-top:40px;padding-bottom:40px;font-size:14px;color:#5f5b52}
 <ul>
 <li>Protótipo do Hack Brasil 2026, com dados sintéticos. Não substitui a análise de um contador.</li>
 <li>As premissas legais ainda não passaram por revisão profissional.</li>
-<li>A CBS de 2027 (11,3%) é a referência do TCU; o Senado pode fixar outro valor até 15/12/2026.</li>
+<li>A CBS de referência de 2027 (10,5%) foi fixada pelo Senado em 10/12/2026. De 2028 em diante, as alíquotas são cenário.</li>
 <li>O efeito do split payment no caixa aparece como alerta, não como número.</li>
 </ul>
 </section>

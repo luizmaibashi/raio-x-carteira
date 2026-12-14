@@ -40,8 +40,8 @@ from raio_x.entrada import TOMADORES_CREDITO, ErroEntrada, ler_carteira_csv, ler
 from raio_x.modelo import avaliar_carteira, linha_do_tempo, poder_de_preco_indiferenca
 from raio_x.cnpj import LIMITE_CONSULTAS
 from raio_x.nfse import ErroNFSe, ler_notas
-from raio_x.painel import (ANOS, DIFERENCA, brl, caso_conferido, gerar_dossie_contador, ler_conferencia, pct,
-                           sensibilidade_r, t_por_ano, tabela_clientes)
+from raio_x.painel import (ANOS, DIFERENCA, PRAZO_CANCELAMENTO, PROXIMA_JANELA, brl, caso_conferido,
+                           gerar_dossie_contador, ler_conferencia, pct, sensibilidade_r, t_por_ano, tabela_clientes)
 
 RAIZ = Path(__file__).resolve().parent
 EXEMPLOS = RAIZ / "dados" / "exemplos"
@@ -49,8 +49,6 @@ PERFIS = {p["nome"]: p for p in json.loads((EXEMPLOS / "perfis.json").read_text(
 EXEMPLO_XML = RAIZ / "dados" / "exemplos" / "nfse"
 CONFERENCIA = RAIZ / "dados" / "conferencia_receita.json"
 EXPLICACOES = RAIZ / "dados" / "explicacoes_ia.json"
-# P03: quem optou por IBS/CBS por fora no 1º semestre de 2027 pode cancelar até 20/12/2026.
-PRAZO_CANCELAMENTO = dt.date(2026, 12, 20)
 OPCOES_TOMADOR = list(TOMADORES_CREDITO)
 ROTULOS_TOMADOR = {"regular": "regular (empresa no regime regular)", "simples_h": "simples_h (Simples com IBS/CBS por fora)",
                    "simples": "simples (Simples puro)", "pf": "pf (pessoa física)", "isento": "isento"}
@@ -74,7 +72,7 @@ def _topo(olho: str, veredito: str, apoio: str, nota: str = AVISO, selos: bool =
     st.session_state._entrou = True
     html_selos = (
         '<div class="rx-selos">'
-        '<span>19/19 conferidos no motor da Receita</span>'
+        '<span>Tabelas geradas do texto da lei</span>'
         '<span>Zero número gerado por IA</span>'
         '<span>CPF descartado na leitura</span>'
         '</div>'
@@ -184,7 +182,7 @@ with st.sidebar:
     st.header("3. Cenário")
     t33 = st.slider("CBS + IBS em 2033 (cenário, %)", 20, 32, 27, 1, format="%d%%",
                     help="Não há alíquota oficial de IBS ainda. O modelo usa estimativas de 26% a 28%. "
-                         "Só 2027 (11,3%, TCU) é referência oficial.") / 100
+                         "Só 2027 (10,5%, Resolução do Senado 61/2026) é referência oficial.") / 100
 
 if erro_entrada:
     _topo("Raio-X da Carteira", "Não deu para ler esse arquivo.", SOBRE)
@@ -386,7 +384,9 @@ def _explicacao_ia() -> None:
     chave = _chave_api()
     if not chave:
         st.caption("A explicação por IA está gravada para os perfis de exemplo no cenário inicial (2027, 0% do "
-                   "preço mantido). Mude o perfil ou volte os controles para vê-la.")
+                   "preço mantido). Mude o perfil ou volte os controles para vê-la." if arquivo else
+                   "A explicação por IA ainda não foi regravada com a CBS de 10,5% de 2027; a anterior saiu da tela "
+                   "porque citava números do cálculo antigo.")
         with st.expander("Ver o que seria enviado à IA neste cenário"):
             st.caption(f"O que a IA receberia neste cenário (`{fatos.chave}`), com os clientes como C1 a C{len(fatos.nomes)}:")
             st.json(fatos.dados, expanded=False)
@@ -409,7 +409,7 @@ def _explicacao_ia() -> None:
 # ---------------------------------------------------------------- resultado
 ganho = res.prestador_h - res.prestador_s
 s = res.indiferenca_peso_com_credito
-oficial = "referência oficial (TCU)" if ano == 2027 else "cenário, não alíquota oficial"
+oficial = "referência oficial (Senado)" if ano == 2027 else "cenário, não alíquota oficial"
 nb = lambda v: brl(v).replace(" ", "\u00a0")   # "R$" não quebra longe do número
 r_pct = pct(r, 0)
 r_virada = poder_de_preco_indiferenca(clientes, folha, ano, t, k)
@@ -460,8 +460,10 @@ with area_resultado:
                        "dinheiro com você: leve isso ao seu contador antes do prazo.", icon=":material/event:")
         else:
             st.info("**Prazos:** a opção por recolher por fora no 1º semestre de 2027 encerrou em 30/10/2026 e "
-                    "pode ser cancelada até 20/12/2026; a próxima janela de opção abre em março de 2027.",
-                    icon=":material/event:")
+                    f"pode ser cancelada até 20/12/2026; {PROXIMA_JANELA}.", icon=":material/event:")
+    elif ano == 2027:
+        st.info("**Prazos:** o cancelamento da opção do 1º semestre de 2027 encerrou em 20/12/2026; "
+                f"{PROXIMA_JANELA}.", icon=":material/event:")
 
     dossie_md = gerar_dossie_contador(
         clientes, folha, ano, t, r, k, reducao_30=reducao,
@@ -523,7 +525,7 @@ with st.expander("Como calculamos"):
         "(você mantém o preço de hoje).\n"
         f"- **DAS desta carteira:** Anexo {das.anexo} (Fator R {pct(das.fator_r, 1)}), {das.faixa}ª faixa, "
         f"alíquota efetiva {pct(res.a)}; IBS/CBS dentro do DAS {pct(res.c, 3)}"
-        + ("; teto de 5% do ISS aplicado (P16)" if das.teto_iss_aplicado else "") + ".\n"
+        + ("; teto do ISS aplicado (P16)" if das.teto_iss_aplicado else "") + ".\n"
         f"- **IBS/CBS por fora em {ano}:** {pct(t)}{' com redução de 30%' if reducao else ''}, {oficial} (P13).\n"
         f"- **Premissas usadas:** {', '.join(das.premissas)}, P01, P13, P17. Nenhum número vem de IA.")
 
@@ -558,7 +560,9 @@ with st.expander("Conferir no motor oficial da Receita"):
             casos = doc["casos"]
             quando = dt.datetime.fromisoformat(doc["gravado_em"]).strftime("%d/%m/%Y")
             st.caption(f"O motor da Receita não roda nesta hospedagem. Conferência gravada em {quando}: "
-                       f"{sum(c['confere'] for c in casos)} de {len(casos)} casos conferem, numa nota de R$ 10.000.")
+                       f"{sum(c['confere'] for c in casos)} de {len(casos)} casos conferem, numa nota de R$ 10.000. "
+                       "O motor multiplica a nota pelos percentuais que enviamos; ele não confere os percentuais, "
+                       "que vêm das tabelas da lei.")
             caso = caso_conferido(doc, das)
             if caso is None:
                 st.info("Os percentuais do DAS desta carteira não estão entre os casos gravados.")

@@ -32,7 +32,7 @@ flowchart TB
 |---|---|---|
 | `a` | Alíquota efetiva do DAS | `raio_x/das.py` (Fator R, anexo e faixa, P15 e P23) |
 | `c` | Fatia de IBS/CBS dentro do DAS | Partilha do anexo (P14, P16) |
-| `t` | IBS/CBS por fora (11,3% em 2027) | Referência do TCU (P13); de 2028 em diante, cenário |
+| `t` | IBS/CBS por fora (10,5% em 2027) | Resolução do Senado 61/2026 (P13); de 2028 em diante, cenário |
 | `r` | Quanto do preço o prestador consegue manter | Controle na tela |
 | `K` | Créditos de IBS/CBS das compras do prestador | Campo na tela |
 
@@ -104,7 +104,7 @@ Fora da tela, quatro scripts preparam os dados que o app só lê:
 
 ```mermaid
 flowchart LR
-    SEN["Texto oficial no Senado"] --> GA["scripts/gerar_anexos.py"] --> J1[("dados/anexos_simples.json")]
+    SEN["Texto oficial da lei<br/>(Senado e Câmara)"] --> GA["scripts/gerar_anexos.py"] --> J1[("dados/anexos_simples.json")]
     MOT["Motor aberto da Receita<br/>rodando localmente"] --> GC["scripts/gravar_conferencia.py"] --> J2[("dados/conferencia_receita.json")]
     GEM["Gemini"] --> GE["scripts/gerar_explicacoes.py"] --> J3[("dados/explicacoes_ia.json")]
     GN["scripts/gerar_exemplos_nfse.py"] --> J4[("dados/exemplos/nfse/*.xml")]
@@ -185,10 +185,10 @@ sequenceDiagram
 
 | Decisão | Alternativa descartada | O que protege | Custo de reverter |
 |---|---|---|---|
-| Cálculo em código próprio, conferido no motor da Receita (19 de 19) | Chamar o motor da Receita na demo | Demo no ar sem depender de serviço Java local | Baixo: `receita.py` já existe |
+| Cálculo em código próprio, com os valores da nota conferidos no motor da Receita | Chamar o motor da Receita na demo | Demo no ar sem depender de serviço Java local | Baixo: `receita.py` já existe |
 | IA só escreve texto, nunca calcula | IA explicando e calculando | Nenhum número inventado chega à tela | Nenhum motivo para reverter |
 | Textos da IA gravados para os perfis de exemplo | Chamar o Gemini a cada visita | Custo zero, sem chave exposta, texto revisado à mão | Baixo: o botão de gerar ao vivo continua no código |
-| Tabelas da lei extraídas por script, com SHA-256 | Digitar as tabelas | Erro de digitação; dá para provar a fonte | Médio: o parser depende do HTML do Senado |
+| Tabelas da lei extraídas por script, com SHA-256 | Digitar as tabelas | Erro de digitação; dá para provar a fonte | Médio: o parser depende do HTML do Senado e do DOCX da Câmara |
 | Fora do escopo dá erro (ex.: receita acima de R$ 3,6 milhões) | Aproximar | Nenhum número errado com cara de certo | Alto se um dia cobrir o sublimite |
 | Consulta de CNPJ desligada por padrão e limitada | Consultar sempre | Nada sai sem a pessoa pedir; tela não trava | Baixo |
 | Dossiê em Markdown | PDF | Sem dependência nova no prazo do hackathon | Baixo: trocar o formato de saída em `painel.py` |

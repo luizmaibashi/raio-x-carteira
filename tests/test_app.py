@@ -1,4 +1,5 @@
 """Fumaça da tela com o AppTest do Streamlit e testes das funções do painel."""
+import datetime as dt
 from decimal import Decimal as D
 from pathlib import Path
 
@@ -11,9 +12,9 @@ APP = str(Path(__file__).resolve().parent.parent / "app.py")
 
 def test_t_por_ano():
     ts = t_por_ano("0.27", False)
-    assert ts[2027] == D("0.113") and ts[2033] == D("0.27")
-    assert ts[2029] == D("0.113") + D("0.1") * (D("0.27") - D("0.113"))
-    assert t_por_ano("0.27", True)[2027] == D("0.0791")
+    assert ts[2027] == D("0.105") and ts[2033] == D("0.27")
+    assert ts[2029] == D("0.105") + D("0.1") * (D("0.27") - D("0.105"))
+    assert t_por_ano("0.27", True)[2027] == D("0.0735")
 
 
 def test_formatos():
@@ -103,13 +104,12 @@ def test_conferencia_gravada_bate_com_o_modulo_das_atual():
 
 
 def test_aviso_de_prazo_em_2027():
-    import datetime as dt
     at = _app().run()
-    avisos = [w.value for w in at.warning]
     if dt.date.today() <= dt.date(2026, 12, 20):
-        assert any("20/12/2026" in w for w in avisos)
+        assert any("ainda dá para cancelar" in w.value for w in at.warning)
     else:
-        assert not any("20/12/2026" in w for w in avisos)
+        assert not any("ainda dá para cancelar" in w.value for w in at.warning)
+        assert any("encerrou em 20/12/2026" in i.value for i in at.info)
 
 
 @pytest.mark.parametrize("perfil,melhor", [("Designer", "S"), ("Consultora de TI", "H"), ("Contador", "S")])
@@ -122,7 +122,7 @@ def test_perfis_de_exemplo_dao_respostas_diferentes(perfil, melhor):
     assert ("Recolher IBS/CBS por fora rende" in topo) == (melhor == "H")
     if perfil == "Contador":   # apertado: com redução de 30%, mantendo pouco do preço já vira
         assert at.checkbox(key="reducao").value is True
-        assert any(m.label == "Preço a manter" and m.value == "8%" for m in at.metric)
+        assert any(m.label == "Preço a manter" and m.value == "7%" for m in at.metric)
 
 
 def test_app_recarrega_modulo_antigo_que_ficou_na_memoria():
@@ -156,8 +156,11 @@ def test_gerar_dossie_contador_deterministico_e_sem_travessao():
     clientes = ler_carteira_csv(raiz / "dados" / "exemplos" / "carteira_exemplo.csv")
     ts = t_por_ano("0.27", False)
     achadas = lacunas.avaliar(clientes, 90_000, 2027, ts[2027], 0, 0, 30, t_com_reducao=t_por_ano("0.27", True)[2027])
-    md = gerar_dossie_contador(clientes, 90_000, 2027, ts[2027], 0, 0, reducao_30=False, achadas=achadas, perfil="Designer")
-    assert "R$ 5.450,83" in md and "57%" in md and "20/12/2026" in md and "Anexo III" in md
+    md = gerar_dossie_contador(clientes, 90_000, 2027, ts[2027], 0, 0, reducao_30=False, achadas=achadas, perfil="Designer",
+                               hoje=dt.date(2026, 12, 20))
+    depois = gerar_dossie_contador(clientes, 90_000, 2027, ts[2027], 0, 0, hoje=dt.date(2026, 12, 21))
+    assert "pode cancelar até" not in depois and "março de 2027" in depois
+    assert "R$ 5.026,00" in md and "55%" in md and "20/12/2026" in md and "Anexo III" in md
     assert "—" not in md and "–" not in md
 
 
@@ -165,7 +168,10 @@ def test_auditoria_do_verificador_na_tela_e_payload_sem_chave(monkeypatch):
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     at = _app().run()
     assert not at.exception, at.exception
-    assert any("Resultado da conferência:" in m.value and "aprovado" in m.value for m in at.markdown)
+    if not (Path(APP).parent / "dados" / "explicacoes_ia.json").exists():   # ainda não regravadas
+        assert any("ainda não foi regravada" in c.value for c in at.caption)
+    else:
+        assert any("Resultado da conferência:" in m.value and "aprovado" in m.value for m in at.markdown)
 
     # Fora do cenário gravado e sem chave: sem campo de chave nem botão de gerar, mas o que a IA receberia segue visível.
     next(s for s in at.slider if s.label.startswith("Quanto do seu preço")).set_value(25).run()
@@ -175,25 +181,25 @@ def test_auditoria_do_verificador_na_tela_e_payload_sem_chave(monkeypatch):
     assert any(e.label.startswith("Ver o que seria enviado à IA") for e in at.expander)
 
 
-def test_numeros_do_video_preservados_nos_tres_perfis():
-    """Garante que nenhum número narrado no vídeo submetido mudou na tela."""
+def test_numeros_do_readme_nos_tres_perfis():
+    """Números citados no README e no site. O vídeo de 30/11 usa a CBS antiga (11,3%) e não bate mais."""
     at = _app().run()
-    # Designer: perde R$ 5.450,83; 76,7% com crédito; mínimo 98,9%; vira com 57%.
+    # Designer: perde R$ 5.026,00; 76,7% com crédito; mínimo 98,8%; vira com 55%.
     topo_d = next(m.value for m in at.markdown if 'class="rx-topo' in m.value)
-    assert "5.450,83" in topo_d and "76,7%" in topo_d and "98,9%" in topo_d and "57%" in topo_d
+    assert "5.026,00" in topo_d and "76,7%" in topo_d and "98,8%" in topo_d and "55%" in topo_d
 
-    # Consultora de TI: ganha R$ 503,15; concentração de 42,9%; prazo de 60 dias.
+    # Consultora de TI: ganha R$ 502,91; concentração de 42,9%; prazo de 60 dias.
     at.selectbox(key="perfil").set_value("Consultora de TI").run()
     topo_c = next(m.value for m in at.markdown if 'class="rx-topo' in m.value)
-    assert "503,15" in topo_c
+    assert "502,91" in topo_c
     infos_c = " ".join(i.value for i in at.info)
     assert "42,9%" in infos_c and "60 dias" in infos_c
 
-    # Contador: perde R$ 365,61; vira mantendo 8%.
+    # Contador: perde R$ 311,54; vira mantendo 7%.
     at.selectbox(key="perfil").set_value("Contador").run()
     topo_ct = next(m.value for m in at.markdown if 'class="rx-topo' in m.value)
-    assert "365,61" in topo_ct
-    assert any(m.label == "Preço a manter" and m.value == "8%" for m in at.metric)
+    assert "311,54" in topo_ct
+    assert any(m.label == "Preço a manter" and m.value == "7%" for m in at.metric)
 
 
 def test_upload_xml_com_sugestao_de_cnpj_na_tela(monkeypatch):

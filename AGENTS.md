@@ -4,7 +4,7 @@ Instruções para agentes de IA que trabalham neste repositório. Responda em po
 
 ## O que é
 
-Protótipo para o Hack Brasil 2026: mostra a prestadores de serviço do Simples Nacional que vendem para empresas, cliente a cliente, o efeito da reforma tributária do consumo (IBS/CBS). Prazo de commits: **30/11/2026, 23h59**. Commit depois disso desclassifica.
+Protótipo feito para o Hack Brasil 2026 (final em 12/12/2026): mostra a prestadores de serviço do Simples Nacional que vendem para empresas, cliente a cliente, o efeito da reforma tributária do consumo (IBS/CBS).
 
 ## Regras que não se negociam
 
@@ -39,7 +39,7 @@ Protótipo para o Hack Brasil 2026: mostra a prestadores de serviço do Simples 
 ## Ordem de trabalho
 
 1. Gerador das tabelas do Simples + módulo DAS, com testes. **Feito.**
-2. Modelo econômico S × H (CBS 2027 = 11,3%, P13). **Feito.**
+2. Modelo econômico S × H (CBS 2027 = 10,5%, P13). **Feito.**
 3. Cliente HTTP das APIs da Receita, com conferência gravada para a nuvem. **Feito.**
 4. Entrada de dados: CSV e XML de NFS-e (leiaute nacional 1.01). **Feito.**
 5. Pontos de atenção por regra e explicação por LLM com números conferidos. **Feito.** A classificação de serviço (NBS) por LLM ficou fora do protótipo (decisão de 18/11/2026).

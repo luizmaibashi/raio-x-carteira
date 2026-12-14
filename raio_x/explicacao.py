@@ -22,8 +22,6 @@ from raio_x.painel import brl, pct
 
 # Gemini estável mais barato na lista oficial (US$ 0,25 / 1,50 por milhão de tokens; consultada em 18/11/2026).
 MODELO = "gemini-3.1-flash-lite"
-# P03: cancelamento da opção pelo regime regular de IBS/CBS no 1º semestre de 2027.
-PRAZO_CANCELAMENTO = "20/12/2026"
 
 ESQUEMA = {
     "type": "object",
@@ -118,7 +116,6 @@ def montar_fatos(clientes: list[Cliente], folha12, ano: int, t, r, k=0, reducao_
         "ibs_cbs_dentro_do_das": pct(res.c, 3),
         "anexo_do_simples": das.anexo,
         "numero_de_clientes": str(len(clientes)),
-        "prazo_para_cancelar_a_opcao": PRAZO_CANCELAMENTO,
         "clientes": por_cliente,
     }
     return Fatos(dados, nomes)
@@ -146,7 +143,7 @@ def numeros(texto: str) -> set[Decimal]:
 
 def permitidos(fatos: Fatos) -> set[Decimal]:
     ok = numeros(json.dumps(fatos.dados, ensure_ascii=False))
-    # Ids dos clientes e o "1º semestre" do prazo (P03).
+    # Ids dos clientes. Prazo fica fora dos fatos: venceria dentro de um texto gravado (P03); a tela o mostra.
     ok |= {Decimal(i).normalize() for i in range(1, len(fatos.nomes) + 1)}
     return ok
 

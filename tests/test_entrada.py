@@ -18,7 +18,7 @@ def test_exemplo_sintetico_roda_no_modelo():
     cart = ler_carteira_csv(EXEMPLO)
     assert len(cart) == 5 and sum(c.valor for c in cart) == 300_000
     assert [c.cred for c in cart] == [True, True, False, True, False]
-    r = avaliar_carteira(cart, 90_000, 2027, "0.113", 0)
+    r = avaliar_carteira(cart, 90_000, 2027, "0.105", 0)
     assert r.peso_sem_credito == D(70_000) / 300_000
 
 

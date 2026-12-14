@@ -52,7 +52,8 @@ def test_verificador_aceita_numero_copiado_e_barra_inventado():
     f = _fatos()
     perda = f.dados["diferenca_anual_por_fora_menos_simples"].lstrip("-")
     cred = f.dados["receita_de_clientes_com_credito"]
-    assert verificar(f"Por fora custaria {perda} por ano; {cred} da receita tem crédito. Prazo: 20/12/2026.", f) == []
+    assert verificar(f"Por fora custaria {perda} por ano; {cred} da receita tem crédito.", f) == []
+    assert verificar("O prazo é 20/12/2026.", f) == ["20", "2026"]
     assert verificar("Por fora custaria uns R$ 5,4 mil.", f) == ["5,4"]
     assert verificar("Isso é 42% do seu lucro.", f) == ["42"]
 

@@ -2,14 +2,14 @@
 
 **Para o prestador de serviço do Simples que vende para empresas: vale a pena recolher IBS/CBS por fora do DAS? A resposta sai cliente a cliente, e toda conta pode ser conferida.**
 
-Uma designer do Simples fatura R$ 300 mil por ano, quase tudo com empresas. Se em 2027 ela recolher IBS/CBS por fora, perde R$ 5.450,83 por ano, e quem já fez essa opção tem até 20/12/2026 para cancelar. O Raio-X mostra isso em segundos e diz quanto do preço ela precisaria manter para a conta virar.
+Uma designer do Simples fatura R$ 300 mil por ano, quase tudo com empresas. Se em 2027 ela recolher IBS/CBS por fora, perde R$ 5.026,00 por ano, e quem já fez essa opção tem até 20/12/2026 para cancelar. O Raio-X mostra isso em segundos e diz quanto do preço ela precisaria manter para a conta virar.
 
 Hack Brasil 2026 · trilha Pagamentos e finanças
 
 - **Demo:** https://raio-x-carteira.streamlit.app (abre com dados sintéticos, sem login e sem instalar nada)
-- **Vídeo (menos de 3 min):** https://youtu.be/fA4TjPF1vAA
+- **Vídeo (menos de 3 min):** https://youtu.be/fA4TjPF1vAA (gravado em novembro, com a CBS de 11,3% estimada pelo TCU; os valores de hoje usam os 10,5% fixados pelo Senado)
 
-![Tela do Raio-X no perfil sintético Designer: veredito, controle de preço, quatro números da decisão e prazo de 20/12/2026](docs/tela_designer.png)
+![Tela do Raio-X no perfil sintético Designer: veredito, receita com crédito, preço a manter e carteira editável](docs/tela_designer.png)
 
 <details>
 <summary><b>English summary</b></summary>
@@ -18,8 +18,8 @@ Starting in 2027, Brazil's consumption tax reform (IBS and CBS) creates a pricin
 
 Existing calculators compare tax regimes for the company as a whole. **Raio-X da Carteira** evaluates the portfolio **client by client** and models bargaining power (`r`, the share of today's price the provider keeps):
 
-- **Verdict and price-retention threshold:** for the synthetic Designer profile (R$ 300k/year), paying IBS/CBS separately costs R$ 5,450.83/year at zero pass-through, even with 76.7% of revenue coming from credit-taking firms. Switching only pays off if she keeps at least 57% of her current price.
-- **Deterministic tax engine, zero LLM math:** tax tables are parsed by script from the Brazilian Senate's official text (with SHA-256 verification) and checked against the Federal Revenue Service's open-source Java calculators (19 of 19 cases match).
+- **Verdict and price-retention threshold:** for the synthetic Designer profile (R$ 300k/year), paying IBS/CBS separately costs R$ 5,026.00/year at zero pass-through, even with 76.7% of revenue coming from credit-taking firms. Switching only pays off if she keeps at least 55% of her current price.
+- **Deterministic tax engine, zero LLM math:** tax tables are parsed by script from the official text of the law (with SHA-256 verification). The Federal Revenue Service's open-source Java calculators confirm the invoice-level arithmetic in 19 recorded cases; they do not validate the percentages themselves.
 - **Auditable AI guardrail:** Gemini (`gemini-3.1-flash-lite`) only writes plain-language summaries and client negotiation notes from pre-computed figures, receiving anonymized client IDs (`C1..Cn`). A numerical verifier checks every number in the text against the calculation and discards any invented figure. Judges can inspect, in the UI, the exact payload sent to the model and every number the verifier checked.
 - **End-to-end B2B workflow:** accepts synthetic profiles, CSV, or national electronic service invoices (`NFS-e` XML in the official national layout, whose sample files validate against the official XSD; CPFs are discarded on read, and client tax regimes can optionally be suggested via public CNPJ lookup; when enabled, each corporate client's CNPJ is sent to BrasilAPI, a third-party service, capped at 15 lookups), and exports a Markdown brief for the company's accountant.
 
@@ -30,9 +30,9 @@ Existing calculators compare tax regimes for the company as a whole. **Raio-X da
 ## Avalie em 2 minutos
 
 1. Abra a [demo](https://raio-x-carteira.streamlit.app). Ela já carrega o perfil Designer, e o veredito está no topo.
-2. Mova o controle **"Quanto do seu preço você consegue manter"** até 60%: o veredito vira, porque passa dos 57% de "Preço a manter".
+2. Mova o controle **"Quanto do seu preço você consegue manter"** até 60%: o veredito vira, porque passa dos 55% de "Preço a manter".
 3. Role até **"Cliente a cliente"**: azul é cliente que rende se ela recolher por fora, vermelho é cliente que custa.
-4. Volte o controle para 0% (a explicação da IA está gravada para o cenário inicial) e, em **"Em linguagem simples"**, abra **"Auditoria do verificador numérico"**: estão ali os números que a IA recebeu, com os clientes trocados por C1, C2…, e cada número que o texto dela cita, conferido contra o cálculo.
+4. Volte o controle para 0% e, em **"Em linguagem simples"**, veja a explicação da IA (fora do ar até ser regravada com a CBS de 10,5%) e abra **"Auditoria do verificador numérico"**: estão ali os números que a IA recebeu, com os clientes trocados por C1, C2…, e cada número que o texto dela cita, conferido contra o cálculo.
 5. Clique em **"Baixar dossiê para o contador"** e, no fim da página, abra **"Conferir no motor oficial da Receita"**.
 
 ## O problema
@@ -47,9 +47,9 @@ Três prestadores sintéticos, com respostas diferentes (2027, sem repassar nada
 
 | Perfil | Faturamento | Receita de clientes que usam crédito | Resultado |
 |---|---|---|---|
-| Designer | R$ 300 mil | 76,7% (precisa de 98,9%) | Fica no Simples puro: por fora custaria **R$ 5.450,83/ano**. A conta vira se ela mantiver 57% do preço |
-| Consultora de TI | R$ 420 mil | 100,0% | Por fora rende **R$ 503,15/ano**, mas depende de um cliente que responde por 42,9% da receita |
-| Contador (redução de 30%) | R$ 312 mil | 96,2% (precisa de 98,3%) | Fica no Simples puro por **R$ 365,61/ano**; a conta vira mantendo 8% do preço |
+| Designer | R$ 300 mil | 76,7% (precisa de 98,8%) | Fica no Simples puro: por fora custaria **R$ 5.026,00/ano**. A conta vira se ela mantiver 55% do preço |
+| Consultora de TI | R$ 420 mil | 100,0% | Por fora rende **R$ 502,91/ano**, mas depende de um cliente que responde por 42,9% da receita |
+| Contador (redução de 30%) | R$ 312 mil | 96,2% (precisa de 98,1%) | Fica no Simples puro por **R$ 311,54/ano**; a conta vira mantendo 7% do preço |
 
 Com a carteira na tela, o prestador consegue:
 
@@ -66,8 +66,8 @@ A carteira entra de três formas: exemplo pronto, CSV ou os XMLs das notas fisca
 ## Por que dá para confiar nos números
 
 1. **Nenhum número sai da IA.** Alíquota, imposto e resultado vêm de código determinístico. A IA só escreve texto: recebe os números já calculados, com os clientes trocados por C1, C2…, e [um verificador](raio_x/explicacao.py) confere cada número citado. Texto com número que não existe no cálculo é descartado.
-2. **Tabelas da lei geradas por script.** [`scripts/gerar_anexos.py`](scripts/gerar_anexos.py) lê os Anexos III e V do Simples Nacional no texto oficial publicado pelo Senado e grava URL, data e SHA-256 da fonte. O gerador falha se uma linha da partilha não somar 100%.
-3. **Conferência com o motor oficial.** O cálculo é conferido nas [calculadoras de código aberto da Receita Federal](https://github.com/ReceitaFederal) (licença MIT), que rodam como serviço separado: 19 de 19 casos conferem. Na nuvem, a tela mostra essa conferência gravada.
+2. **Tabelas da lei geradas por script.** [`scripts/gerar_anexos.py`](scripts/gerar_anexos.py) lê os Anexos III e V do Simples Nacional no texto oficial da lei (LC 214/2025 no Senado e a alteração da LC 227/2026 na Câmara) e grava URL, data e SHA-256 de cada fonte. O gerador falha se uma linha da partilha não somar 100%.
+3. **Conferência com o motor oficial, com limite claro.** As [calculadoras de código aberto da Receita Federal](https://github.com/ReceitaFederal) (licença MIT), que rodam como serviço separado, confirmam a multiplicação do valor da nota pelos percentuais de CBS e IBS em 19 casos gravados. Elas **não** conferem os percentuais: esses vêm das tabelas da lei e de casos calculados à mão nos testes. Na nuvem, a tela mostra a conferência gravada.
 4. **Toda regra cita uma premissa** (P01 a P23), com fonte legal, data de consulta e grau de certeza: [`docs/PREMISSAS.md`](docs/PREMISSAS.md). Nenhuma passou ainda por revisão profissional, e as de certeza média ou baixa estão marcadas para conferir.
 5. **Fora do escopo dá erro, não número aproximado.** Exemplo: receita acima de R$ 3,6 milhões.
 6. **Mais de 130 testes automatizados**, incluindo testes da tela, validação de XSD e auditoria do verificador.
@@ -99,7 +99,7 @@ flowchart LR
     EXP --> TELA
     XML -. "só o CNPJ, se a pessoa marcar" .-> BR["BrasilAPI"]
     EXP -. "só números e clientes como C1, C2..." .-> GM["Gemini"]
-    DAS -. "conferência 19 de 19" .-> RF["Motor aberto da Receita"]
+    DAS -. "confere valores da nota" .-> RF["Motor aberto da Receita"]
 ```
 
 Linhas tracejadas são serviços externos. Nome e faturamento dos clientes nunca saem da máquina. Visões detalhadas: [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md).
@@ -107,7 +107,7 @@ Linhas tracejadas são serviços externos. Nome e faturamento dos clientes nunca
 | Módulo | O que faz |
 |---|---|
 | `scripts/gerar_anexos.py` → `dados/anexos_simples.json` | Tabelas do Simples (faixas e partilha de 2027 a 2033) extraídas do texto oficial |
-| `raio_x/das.py` | Fator R, faixa, alíquota efetiva do DAS, parte de CBS/IBS dentro do DAS e teto de 5% do ISS |
+| `raio_x/das.py` | Fator R, faixa, alíquota efetiva do DAS, parte de CBS/IBS dentro do DAS e teto do ISS |
 | `raio_x/modelo.py` | Simples puro × IBS/CBS por fora, por cliente e na carteira; receita mínima com crédito para empatar; preço a manter |
 | `raio_x/lacunas.py` | Pontos de atenção por regra (concentração P20, prazo de recebimento P21, repasse em contrato P09, redução de 30% P06) |
 | `raio_x/explicacao.py` | Números que a IA recebe (Gemini), verificador que confere cada número citado e descarte após duas falhas |
@@ -134,7 +134,7 @@ Os testes de integração com as calculadoras da Receita (portas 8080 e 8082) s�
 
 - A faixa do Simples não é recalculada quando o preço muda com o recolhimento por fora.
 - O efeito no caixa do split payment e do prazo de recebimento aparece como alerta, não como número.
-- A CBS de 2027 (11,3%) é o cálculo do TCU homologado em 28/10/2026; o Senado pode fixar outro valor até 15/12/2026. Alíquotas de 2028 em diante são cenário, porque ainda não há alíquota oficial de IBS.
+- A CBS de referência de 2027 é 10,5%, fixada pela Resolução do Senado nº 61, de 10/12/2026. Alíquotas de 2028 em diante são cenário, porque ainda não há alíquota oficial de IBS.
 - O verificador da IA confere se cada número citado existe no cálculo, não o sentido da frase. Por isso os textos dos perfis de exemplo também foram revisados à mão.
 - Cláusula de repasse e elegibilidade à redução de 30% (registro em conselho) aparecem como alerta: a tela não lê contratos nem consulta conselhos. Falta a revisão de um contador.
 

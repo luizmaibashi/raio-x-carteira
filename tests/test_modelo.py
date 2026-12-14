@@ -8,12 +8,12 @@ from raio_x.modelo import (Cliente, aliquota_t, avaliar_carteira, linha_do_tempo
                            peso_indiferenca, poder_de_preco_indiferenca, preco_equilibrio,
                            resultado_cliente)
 
-A, C, T = D("0.0808"), D("0.013817"), D("0.113")
+A, C, T = D("0.0808"), D("0.013817"), D("0.105")
 
 
 def test_t_2027_e_reducao_30():
-    assert aliquota_t(2027) == D("0.113")
-    assert aliquota_t(2027, reducao_30=True) == D("0.0791")
+    assert aliquota_t(2027) == D("0.105")   # P13: Resolução do Senado 61/2026
+    assert aliquota_t(2027, reducao_30=True) == D("0.0735")
     with pytest.raises(ForaDoEscopo):
         aliquota_t(2030)
     assert aliquota_t(2030, cenario="0.20") == D("0.20")
@@ -50,8 +50,8 @@ def test_conservacao_tributo_igual_credito():
 
 
 def test_equilibrio_sem_credito_2027():
-    # P/(1+t) = 1000/1,113 = 898,4726…: cerca de 10% da receita (MODELO_ECONOMICO.md)
-    assert round(preco_equilibrio(1000, False, C, T), 4) == D("898.4726")
+    # P/(1+t) = 1000/1,105 = 904,9774…: cerca de 10% da receita (MODELO_ECONOMICO.md)
+    assert round(preco_equilibrio(1000, False, C, T), 4) == D("904.9774")
 
 
 def test_r_fora_do_intervalo():
