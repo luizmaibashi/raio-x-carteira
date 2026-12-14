@@ -1,0 +1,55 @@
+# Todo dia compara as fontes oficiais da reforma com o que já foi visto e abre uma issue quando aparece norma nova.
+# O estado fica no branch vigia-estado: commit diário no main faria a demo do Streamlit reiniciar à toa.
+name: Vigiar normas
+
+on:
+  schedule:
+    - cron: "23 11 * * *"   # 8h23 em Brasília
+  workflow_dispatch:
+
+permissions:
+  contents: write   # só para o branch vigia-estado
+  issues: write
+
+concurrency:
+  group: vigiar-normas
+
+jobs:
+  vigiar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Recuperar o estado do dia anterior
+        run: |
+          if git ls-remote --exit-code --heads origin vigia-estado > /dev/null; then
+            git fetch -q --depth 1 origin vigia-estado
+            git worktree add -q --detach "$RUNNER_TEMP/ramo" FETCH_HEAD
+          else
+            git worktree add -q --detach "$RUNNER_TEMP/ramo" HEAD
+            git -C "$RUNNER_TEMP/ramo" switch -q --orphan vigia-estado
+            cp dados/vigia_normas.json "$RUNNER_TEMP/ramo/"
+          fi
+      - name: Comparar com as fontes oficiais
+        id: vigia
+        run: python scripts/vigiar_normas.py --estado "$RUNNER_TEMP/ramo/vigia_normas.json" --relatorio "$RUNNER_TEMP/relatorio.md"
+      # A issue vem antes de gravar o estado: se ela falhar, a norma volta a ser "nova" amanhã.
+      - name: Abrir issue
+        if: steps.vigia.outputs.avisar == 'sim'
+        env:
+          TITULO: ${{ steps.vigia.outputs.titulo }}
+        run: gh issue create --title "$TITULO" --body-file "$RUNNER_TEMP/relatorio.md" --assignee "$GITHUB_REPOSITORY_OWNER"
+      - name: Gravar o estado, se mudou
+        run: |
+          cd "$RUNNER_TEMP/ramo"
+          git add vigia_normas.json
+          if ! git diff --cached --quiet; then
+            git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -q -m "chore: estado do vigia de normas"
+            git push -q origin HEAD:refs/heads/vigia-estado
+          fi
