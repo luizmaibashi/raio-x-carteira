@@ -18,8 +18,25 @@ FRACAO_IBS = {2027: Decimal(0), 2028: Decimal(0), 2029: Decimal("0.1"), 2030: De
 ANOS = tuple(FRACAO_IBS)
 # P03: último dia para cancelar a opção por fora do 1º semestre de 2027.
 PRAZO_CANCELAMENTO = dt.date(2026, 12, 20)
-PROXIMA_JANELA = ("a próxima opção por recolher por fora é em março de 2027, vale para o 2º semestre de 2027 e pode "
-                  "ser cancelada de 1º a 31 de maio de 2027")
+BRASILIA = dt.timezone(dt.timedelta(hours=-3))   # sem horário de verão desde 2019
+
+
+def hoje_brasilia() -> dt.date:
+    """O servidor da demo usa UTC: às 21h de Brasília já seria "amanhã" e o prazo pareceria vencido."""
+    return dt.datetime.now(BRASILIA).date()
+
+
+def proxima_janela(hoje: dt.date) -> str:
+    """P03: o que dizer sobre a opção do 2º semestre de 2027, conforme a data."""
+    if hoje <= dt.date(2027, 3, 31):
+        return ("a próxima opção por recolher por fora é em março de 2027, vale para o 2º semestre de 2027 e pode "
+                "ser cancelada de 1º a 31 de maio de 2027")
+    if hoje <= dt.date(2027, 5, 31):
+        return ("a opção do 2º semestre de 2027 encerrou em março de 2027 e pode ser cancelada de 1º a 31 de maio "
+                "de 2027")
+    return "as opções e os cancelamentos de 2027 já encerraram; confirme o próximo calendário com o seu contador"
+
+
 # Por fora (H) menos Simples puro (S), do ponto de vista do prestador.
 DIFERENCA = "Diferença para você"
 
@@ -78,6 +95,17 @@ def pct_minimo(v, casas: int = 0) -> str:
     return f"{exato.quantize(Decimal(1).scaleb(-casas), ROUND_CEILING)}%".replace(".", ",")
 
 
+def pct_par(minimo, atual) -> tuple[str, str]:
+    """Mínimo exigido e valor atual lado a lado, com casas suficientes para a comparação exibida ser a verdadeira."""
+    minimo, atual = Decimal(minimo), Decimal(atual)
+    for casas in range(1, 7):
+        textos = pct_minimo(minimo, casas), pct(atual, casas)
+        m, a = (Decimal(x.rstrip("%").replace(",", ".")) for x in textos)
+        if (a >= m) == (atual >= minimo):
+            break
+    return textos
+
+
 def ler_conferencia(caminho: Path) -> dict | None:
     """Conferência gravada por scripts/gravar_conferencia.py (respostas do motor da Receita, com data)."""
     try:
@@ -130,6 +158,9 @@ def gerar_dossie_contador(clientes: list[Cliente], folha12, ano: int, t, r, k=0,
     virada_txt = ("já compensa mantendo 0%" if g0.prestador_h >= g0.prestador_s
                   else (pct_minimo(r_virada) if r_virada is not None else "não compensa nem mantendo 100%"))
     titulo_perfil = f" ({perfil})" if perfil else ""
+    com_credito = 1 - res.peso_sem_credito
+    s_txt, credito_txt = pct_par(s, com_credito) if s is not None else (None, pct(com_credito, 1))
+    hoje = hoje or hoje_brasilia()
     linhas = [
         f"# Raio-X da Carteira{titulo_perfil}: {ano}",
         "",
@@ -139,17 +170,17 @@ def gerar_dossie_contador(clientes: list[Cliente], folha12, ano: int, t, r, k=0,
         f"- **Veredito ({ano}, mantendo {pct(r, 0)} do preço):** {veredito}",
         f"- **Líquido anual no Simples puro (S):** {brl(res.prestador_s)}",
         f"- **Líquido anual com IBS/CBS por fora (H):** {brl(res.prestador_h)} (diferença: {brl(ganho)})",
-        f"- **Receita de clientes com crédito:** {pct(1 - res.peso_sem_credito, 1)}"
-        + (f" (mínimo para empatar neste cenário: {pct_minimo(s, 1)})" if s is not None else ""),
+        f"- **Receita de clientes com crédito:** {credito_txt}"
+        + (f" (mínimo para empatar neste cenário: {s_txt})" if s is not None else ""),
         f"- **Preço mínimo a manter para a troca empatar (r*):** {virada_txt}",
     ]
     if ano == 2027:
-        if (hoje or dt.date.today()) <= PRAZO_CANCELAMENTO:
+        if hoje <= PRAZO_CANCELAMENTO:
             linhas.append("- **Prazo regulatório (P03):** quem optou antecipadamente por recolher IBS/CBS por fora no "
-                          f"1º semestre de 2027 pode cancelar até **20/12/2026**; {PROXIMA_JANELA}.")
+                          f"1º semestre de 2027 pode cancelar até **20/12/2026**; {proxima_janela(hoje)}.")
         else:
             linhas.append("- **Prazo regulatório (P03):** o cancelamento da opção do 1º semestre de 2027 encerrou em "
-                          f"20/12/2026; {PROXIMA_JANELA}.")
+                          f"20/12/2026; {proxima_janela(hoje)}.")
 
     teto_txt = "; teto do ISS aplicado (P16)" if das.teto_iss_aplicado else ""
     red_txt = " com redução de 30% para profissão regulamentada (P06/P11)" if reducao_30 else ""

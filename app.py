@@ -41,8 +41,9 @@ from raio_x.entrada import TOMADORES_CREDITO, ErroEntrada, ler_carteira_csv, ler
 from raio_x.modelo import avaliar_carteira, linha_do_tempo, poder_de_preco_indiferenca
 from raio_x.cnpj import LIMITE_CONSULTAS
 from raio_x.nfse import ErroNFSe, ler_notas
-from raio_x.painel import (ANOS, DIFERENCA, PRAZO_CANCELAMENTO, PROXIMA_JANELA, brl, caso_conferido,
-                           gerar_dossie_contador, ler_conferencia, pct, pct_minimo, sensibilidade_r, t_por_ano, tabela_clientes)
+from raio_x.painel import (ANOS, DIFERENCA, PRAZO_CANCELAMENTO, brl, caso_conferido,
+                           gerar_dossie_contador, hoje_brasilia, ler_conferencia, pct, pct_minimo, pct_par,
+                           proxima_janela, sensibilidade_r, t_por_ano, tabela_clientes)
 
 RAIZ = Path(__file__).resolve().parent
 EXEMPLOS = RAIZ / "dados" / "exemplos"
@@ -113,6 +114,9 @@ def _df_de_xml(arquivos, consultar_cnpjs: bool = False) -> tuple[pd.DataFrame, s
 
 def _carregar(df: pd.DataFrame, resumo: str, perfil: str | None = None) -> None:
     """Troca a carteira; a versão nova recria a tabela editável (edições da carteira anterior não vazam)."""
+    if perfil is None and st.session_state.get("perfil_ativo"):
+        # Arquivo do visitante não herda a folha fictícia do exemplo: ela decide o anexo (Fator R, P23).
+        st.session_state.folha, st.session_state.reducao, st.session_state.prazo = None, False, 30
     st.session_state.carteira, st.session_state.resumo, st.session_state.perfil_ativo = df, resumo, perfil
     st.session_state.versao = st.session_state.get("versao", 0) + 1
 
@@ -187,10 +191,12 @@ with area_entrada:
         erro_entrada = f"Não deu para ler {arquivo}: {e}"
         st.error(erro_entrada)
 
+    folha = st.number_input("Folha + pró-labore + encargos, 12 meses (R$)", min_value=0.0, step=1_000.0,
+                            format="%.0f", key="folha", placeholder="Informe; use 0 se não houver",
+                            help="Decide o anexo do Simples (Fator R, P23) e, com ele, a alíquota.")
+
 with st.sidebar:
     st.header("Sua empresa")
-    folha = st.number_input("Folha + pró-labore + encargos, 12 meses (R$)", min_value=0.0, step=1_000.0,
-                            format="%.0f", key="folha")
     reducao = st.checkbox("Profissão regulamentada com redução de 30% (ex.: economista, contador)", key="reducao")
     prazo = st.number_input("Prazo médio para receber dos clientes (dias)", min_value=0, max_value=365, step=5,
                             key="prazo", help="Só entra nos pontos de atenção: o cálculo não mede efeito no caixa.")
@@ -235,12 +241,20 @@ if editada.empty:
     area_resultado.info("A carteira está vazia. Carregue um exemplo acima ou inclua clientes na tabela.")
     st.stop()
 
+pendencias = []
 faltando = editada[editada["tomador"].isna() | (editada["tomador"].astype(str).str.strip() == "")]
 if not faltando.empty:
-    _topo("Raio-X da Carteira", "Falta um dado para o raio-X.", SOBRE)
-    area_resultado.warning("Informe o regime de: " + ", ".join(faltando["cliente"].astype(str)) +
-                           ", na coluna **Regime do cliente** da tabela **Sua carteira**, logo abaixo. A nota fiscal não diz se o cliente "
-                           "toma crédito; o protótipo não chuta.")
+    pendencias.append("Informe o regime de: " + ", ".join(faltando["cliente"].astype(str)) +
+                      ", na coluna **Regime do cliente** da tabela **Sua carteira**. A nota fiscal não diz se o "
+                      "cliente toma crédito; o protótipo não chuta.")
+if folha is None:
+    pendencias.append("Informe a **folha + pró-labore + encargos** dos últimos 12 meses, acima da tabela. Ela decide o "
+                      "anexo do Simples e, com ele, a alíquota.")
+if pendencias:
+    _topo("Raio-X da Carteira", "Falta um dado para o raio-X." if len(pendencias) == 1 else
+          "Faltam dois dados para o raio-X.", SOBRE)
+    for p in pendencias:
+        area_resultado.warning(p)
     st.stop()
 
 try:
@@ -427,6 +441,8 @@ def _explicacao_ia() -> None:
 # ---------------------------------------------------------------- resultado
 ganho = res.prestador_h - res.prestador_s
 s = res.indiferenca_peso_com_credito
+com_credito = 1 - res.peso_sem_credito
+s_txt, credito_txt = pct_par(s, com_credito) if s is not None else (None, pct(com_credito, 1))
 oficial = "referência oficial (Senado)" if ano == 2027 else "cenário, não alíquota oficial"
 nb = lambda v: brl(v).replace(" ", "\u00a0")   # "R$" não quebra longe do número
 r_pct = pct(r, 0)
@@ -444,8 +460,8 @@ if s is None:
     frase = (f"Mantendo {r_pct} do preço, recolher por fora " + ("ganha" if ganho > 0 else "perde") +
              " do Simples puro em qualquer composição de carteira.")
 else:
-    frase = (f"Mantendo {r_pct} do preço, recolher por fora só compensa se pelo menos <b>{pct_minimo(s, 1)}</b> da sua "
-             f"receita vier de clientes que aproveitam o crédito. Hoje são <b>{pct(1 - res.peso_sem_credito, 1)}</b>.")
+    frase = (f"Mantendo {r_pct} do preço, recolher por fora só compensa se pelo menos <b>{s_txt}</b> da sua "
+             f"receita vier de clientes que aproveitam o crédito. Hoje são <b>{credito_txt}</b>.")
 if ganho < 0 and r_virada is not None:
     frase += f" Com a sua carteira, você precisaria manter pelo menos <b>{pct_minimo(r_virada)}</b> do preço."
 _topo(" · ".join(x for x in ("Raio-X da Carteira", st.session_state.get("perfil_ativo"),
@@ -462,7 +478,7 @@ with area_resultado:
                 delta_color="blue" if ganho > 0 else ("red" if ganho < 0 else "off"),   # mesma polaridade dos gráficos
                 help="Quanto fica com você em 12 meses recolhendo IBS/CBS por fora do DAS, com o preço que você "
                      "consegue manter.")
-    m[2].metric("Receita com crédito", pct(1 - res.peso_sem_credito, 1), border=True,
+    m[2].metric("Receita com crédito", credito_txt, border=True,
                 help="Parte da receita vinda de clientes que aproveitam o crédito de IBS/CBS (empresas do regime "
                      "regular ou do Simples que recolhe por fora).")
     m[3].metric("Preço a manter",
@@ -471,17 +487,18 @@ with area_resultado:
                 help="Menor parte do preço de hoje que você precisa manter para recolher por fora empatar com o "
                      "Simples puro, nesta carteira e neste ano. \"Nenhum\": nem mantendo 100% compensa.")
 
-    if ano == 2027 and dt.date.today() <= PRAZO_CANCELAMENTO:   # P03
+    hoje = hoje_brasilia()
+    if ano == 2027 and hoje <= PRAZO_CANCELAMENTO:   # P03
         if ganho < 0:
             st.warning("**Prazo: 20/12/2026.** Se você já optou por recolher IBS/CBS por fora no 1º semestre de "
                        "2027, ainda dá para cancelar a opção. Com estes números, o Simples puro deixa mais "
                        "dinheiro com você: leve isso ao seu contador antes do prazo.", icon=":material/event:")
         else:
             st.info("**Prazos:** a opção por recolher por fora no 1º semestre de 2027 encerrou em 30/10/2026 e "
-                    f"pode ser cancelada até 20/12/2026; {PROXIMA_JANELA}.", icon=":material/event:")
+                    f"pode ser cancelada até 20/12/2026; {proxima_janela(hoje)}.", icon=":material/event:")
     elif ano == 2027:
         st.info("**Prazos:** o cancelamento da opção do 1º semestre de 2027 encerrou em 20/12/2026; "
-                f"{PROXIMA_JANELA}.", icon=":material/event:")
+                f"{proxima_janela(hoje)}.", icon=":material/event:")
 
     dossie_md = gerar_dossie_contador(
         clientes, folha, ano, t, r, k, reducao_30=reducao,

@@ -27,7 +27,12 @@ jobs:
           python-version: "3.12"
       - name: Recuperar o estado do dia anterior
         run: |
-          if git ls-remote --exit-code --heads origin vigia-estado > /dev/null; then
+          # 2 = o branch não existe (primeira execução). Outro código é falha de rede ou de acesso: parar, senão o
+          # vigia recomeça do estado inicial e avisa tudo de novo.
+          codigo=0
+          git ls-remote --exit-code --heads origin vigia-estado > /dev/null || codigo=$?
+          if [ "$codigo" -ne 0 ] && [ "$codigo" -ne 2 ]; then exit "$codigo"; fi
+          if [ "$codigo" -eq 0 ]; then
             git fetch -q --depth 1 origin vigia-estado
             git worktree add -q --detach "$RUNNER_TEMP/ramo" FETCH_HEAD
           else

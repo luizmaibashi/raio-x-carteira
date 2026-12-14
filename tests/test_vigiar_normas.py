@@ -5,7 +5,8 @@ import unicodedata
 
 import pytest
 
-from scripts.vigiar_normas import (ESTADO, FALHAS_PARA_AVISAR, ErroFonte, Item, comparar, decidir, esquecer_depois_de,
+from scripts import vigiar_normas
+from scripts.vigiar_normas import (ESTADO, FALHAS_PARA_AVISAR, LIMITE_ISSUE, ErroFonte, Item, comparar, decidir, esquecer_depois_de,
                                    fontes, ler_alteracoes, ler_cgibs, ler_lista_senado, ler_normas, pistas, relatorio)
 
 TERCA, SEGUNDA = dt.date(2026, 12, 15), dt.date(2026, 12, 14)
@@ -70,6 +71,44 @@ def test_pistas_sem_padrao_fica_vazia():
     assert pistas("Dispõe sobre a Comissão de Ética") == ""
 
 
+def test_ano_sem_norma_no_senado_e_lista_vazia_e_nao_falha():
+    """Resposta real da API para 2027 em 14/12/2026: "documentos" vem como texto vazio."""
+    assert ler_lista_senado(b'{"ListaDocumento": {"documentos": ""}}') == []
+
+
+def test_erro_na_lista_do_ano_corrente_conta_como_falha_ate_em_janeiro(monkeypatch):
+    def baixar(url, corpo=None):
+        if "ano=2027" in url:
+            raise OSError("HTTP 500")
+        return b'{"ListaDocumento": {"documentos": ""}}'
+    monkeypatch.setattr(vigiar_normas, "baixar", baixar)
+    with pytest.raises(OSError):
+        fontes(2027)["senado_rsf"].ler()
+
+
+def test_ato_do_cgsn_visto_pela_busca_ampla_continua_para_revisar():
+    """Se a consulta do CGSN falhar, o mesmo ato vindo da busca por CBS não pode cair para "ciência"."""
+    ato = {"idAto": 1, "numeroAto": "199", "anoAto": "2027", "dataPublicacao": "05/01/2027", "ementa": "x",
+           "tipoAto": {"nomeTipoAto": "Resolução"}}
+    bruto = json.dumps({"atos": [{**ato, "orgaos": [{"siglaOrgao": "CGSN"}]},
+                                 {**ato, "idAto": 2, "orgaos": [{"siglaOrgao": "RFB"}]}]}).encode()
+    assert [i.nivel for i in ler_normas(bruto, "ciencia")] == ["revisar", "ciencia"]
+
+
+def test_token_so_vai_para_a_api_do_github(monkeypatch):
+    pedidos = []
+
+    class Resposta:
+        def __enter__(self): return self
+        def __exit__(self, *a): pass
+        def read(self): return b""
+    monkeypatch.setenv("GH_TOKEN", "ficticio")
+    monkeypatch.setattr(vigiar_normas.urllib.request, "urlopen", lambda req, timeout: pedidos.append(req) or Resposta())
+    vigiar_normas.baixar("https://api.github.com/repos/x")
+    vigiar_normas.baixar("https://legis.senado.leg.br/x")
+    assert [p.has_header("Authorization") for p in pedidos] == [True, False]
+
+
 # ---------------------------------------------------------------- comparação
 def test_norma_nova_aparece_uma_vez_so():
     leituras = {"a": [_item("velha"), _item("nova")]}
@@ -117,6 +156,20 @@ def test_ciencia_espera_a_segunda_ou_um_item_de_revisar():
 def test_texto_de_terceiro_nao_vira_mencao_nem_link():
     texto = relatorio([_item("r", texto="@fulano [clique](http://x) <b>")], [], [], _estado(a=[]), {"a": "A"})
     assert "@fulano" not in texto and "[clique](" not in texto and "\\<b\\>" in texto
+
+
+def test_lei_que_altera_centenas_de_dispositivos_vira_uma_linha():
+    itens = [Item(f"LC 214|Art. {n}|LC nº 300", "2027-01-13", f"LC 214, Art. {n}", "https://x.gov.br", "revisar",
+                  "P04" if n % 2 else "P13") for n in range(700)]
+    texto = relatorio(itens, [], [], _estado(a=[]), {"a": "A"}, LIMITE_ISSUE)
+    assert texto.count("- [ ]") == 1 and "700 dispositivos por LC nº 300" in texto and "P04, P13" in texto
+
+
+def test_aviso_grande_demais_e_cortado_e_diz_quantos_ficaram_de_fora():
+    itens = [_item(f"n{n}", texto="x" * 500) for n in range(300)]
+    texto = relatorio(itens, [], [], _estado(a=[]), {"a": "A"}, LIMITE_ISSUE)
+    assert len(texto) < 65_536
+    assert f"{300 - texto.count('- [ ]')} itens ficaram de fora" in texto
 
 
 def test_simular_desde_devolve_o_que_veio_depois():

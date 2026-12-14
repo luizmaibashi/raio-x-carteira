@@ -31,6 +31,7 @@ from typing import Callable, NamedTuple
 RAIZ = Path(__file__).resolve().parent.parent
 ESTADO = RAIZ / "dados" / "vigia_normas.json"
 FALHAS_PARA_AVISAR = 2
+LIMITE_ISSUE = 60_000   # o GitHub recusa issue acima de 65.536 caracteres, e sem issue o estado não é gravado
 SENADO = "https://legis.senado.leg.br/dadosabertos/legislacao"
 NORMAS = "https://normas.receita.fazenda.gov.br/api/indexacao/ato/pesquisar"
 TEMA = re.compile(r"\bCBS\b|\bIBS\b|Bens e Serviços|Simples Nacional|Lei Complementar nº (?:214|123)\b", re.I)
@@ -70,6 +71,9 @@ def baixar(url: str, corpo: dict | None = None) -> bytes:
     req = urllib.request.Request(url, data=json.dumps(corpo).encode() if corpo else None, headers={
         "User-Agent": "Mozilla/5.0 (vigia-normas)", "Accept": "application/json, text/html",
         "Content-Type": "application/json"})
+    if url.startswith("https://api.github.com/") and os.environ.get("GH_TOKEN"):
+        # Sem identificação o limite é de 60 consultas por hora por IP, dividido com os outros usuários do Actions.
+        req.add_unredirected_header("Authorization", f"Bearer {os.environ['GH_TOKEN']}")
     with urllib.request.urlopen(req, timeout=60) as r:
         return r.read()
 
@@ -100,16 +104,18 @@ def ler_normas(bruto: bytes, nivel: str) -> list[Item]:
     for a in json.loads(bruto)["atos"]:
         orgaos = "/".join(o["siglaOrgao"] for o in a["orgaos"])
         ementa = _limpo(a["ementa"])
+        # Ato do CGSN é sempre "revisar": se a consulta própria dele falhar, a busca por CBS não pode rebaixá-lo.
         itens.append(Item(f"ato-{a['idAto']}", _iso(a["dataPublicacao"]),
                           f"{a['tipoAto']['nomeTipoAto']} {orgaos} nº {a['numeroAto']}/{a['anoAto']}: {ementa}",
                           f"https://normasinternet2.receita.fazenda.gov.br/#/consulta/externa/{a['idAto']}",
-                          nivel, pistas(ementa)))
+                          "revisar" if "CGSN" in orgaos else nivel, pistas(ementa)))
     return itens
 
 
 def ler_lista_senado(bruto: bytes) -> list[Item]:
     """Normas federais do ano; só as que falam da reforma ou do Simples."""
-    docs = _lista(json.loads(bruto)["ListaDocumento"]["documentos"]["documento"])
+    documentos = json.loads(bruto)["ListaDocumento"]["documentos"]
+    docs = [] if documentos == "" else _lista(documentos["documento"])   # ano sem norma: a API devolve texto vazio
     return [Item(f"norma-{d['id']}", _iso(d["dataassinatura"]), f"{d['normaNome']}: {_limpo(d['ementa'])}",
                  f"https://legis.senado.leg.br/norma/{d['id']}", "revisar", pistas(d["ementa"]))
             for d in docs if TEMA.search(d.get("ementa") or "")]
@@ -185,14 +191,8 @@ class Fonte(NamedTuple):
 
 def fontes(ano: int) -> dict[str, Fonte]:
     def senado(tipo: str) -> list[Item]:
-        # Em janeiro a lista do ano novo está vazia ou nem existe: o ano anterior garante o mínimo.
-        itens = ler_lista_senado(baixar(f"{SENADO}/lista?tipo={tipo}&ano={ano - 1}"))
-        try:
-            return itens + ler_lista_senado(baixar(f"{SENADO}/lista?tipo={tipo}&ano={ano}"))
-        except Exception:
-            if dt.date.today().month == 1:
-                return itens
-            raise
+        # O ano anterior garante o mínimo enquanto o ano novo não tem norma.
+        return [i for a in (ano - 1, ano) for i in ler_lista_senado(baixar(f"{SENADO}/lista?tipo={tipo}&ano={a}"))]
 
     git = "https://api.github.com/repos/ReceitaFederal/calculadora-rtc-{}/releases"
     return {
@@ -254,13 +254,35 @@ def _md(texto: str) -> str:
     return re.sub(r"([\\`*_\[\]<>|#!])", r"\\\1", texto).replace("@", "@​")
 
 
-def relatorio(revisar: list[Item], ciencia: list[Item], falhas: list[str], estado: dict, nomes: dict[str, str]) -> str:
+def agrupar_alteracoes(itens: list[Item]) -> list[Item]:
+    """Uma linha por lei alterada e norma que altera: uma lei só pode mexer em centenas de dispositivos."""
+    saida, grupos = [], {}
+    for i in itens:
+        partes = i.id.split("|")
+        if len(partes) == 3:
+            grupos.setdefault((partes[0], partes[2]), []).append((partes[1], i))
+        else:
+            saida.append(i)
+    for (lei, norma), g in grupos.items():
+        if len(g) == 1:
+            saida.append(g[0][1])
+            continue
+        premissas = sorted({p for _, i in g for p in i.premissas.split(", ") if p})
+        nomes = "; ".join(nome for nome, _ in g)
+        saida.append(g[0][1]._replace(texto=f"{lei}: {len(g)} dispositivos por {norma}: {nomes}",
+                                      premissas=", ".join(premissas)))
+    return saida
+
+
+def relatorio(revisar: list[Item], ciencia: list[Item], falhas: list[str], estado: dict, nomes: dict[str, str],
+              limite: int | None = None) -> str:
     def linha(i: Item, caixa: str) -> str:
-        texto = i.texto if len(i.texto) <= 400 else i.texto[:400] + "…"
+        texto = i.texto if len(i.texto) <= 1500 else i.texto[:1500] + "…"
         prem = f" **Premissas possíveis:** {i.premissas}." if i.premissas else ""
         dia = dt.date.fromisoformat(i.data).strftime("%d/%m/%Y")
         return f"- {caixa}{dia} · {_md(texto)}{prem} [Abrir]({i.url})"
 
+    revisar = agrupar_alteracoes(revisar)
     out = []
     if revisar:
         out += ["## Revisar: pode mudar número ou regra do app", ""]
@@ -273,7 +295,13 @@ def relatorio(revisar: list[Item], ciencia: list[Item], falhas: list[str], estad
     if ciencia:
         out += ["## Para ciência", ""]
         out += [linha(i, "") for i in sorted(ciencia, key=lambda i: i.data, reverse=True)] + [""]
-    return "\n".join(out)
+    texto = "\n".join(out)
+    if limite is None or len(texto) <= limite:
+        return texto
+    cabe = texto[:limite].rsplit("\n", 1)[0]
+    fora = texto[len(cabe):].count("\n- ")
+    return (f"**Aviso cortado pelo tamanho: {fora} itens ficaram de fora.** A lista completa está no registro desta "
+            f"execução, na aba Actions.\n\n{cabe}\n")
 
 
 def esquecer_depois_de(leituras: dict, data: str) -> dict:
@@ -306,13 +334,14 @@ def main() -> int:
         estado = json.loads(args.estado.read_text(encoding="utf-8")) if args.estado.exists() else {"fontes": {}, "pendentes": []}
     novo, novidades = comparar(estado, leituras, {k: f.minimo for k, f in fs.items()})
     revisar, ciencia, falhas = decidir(novo, novidades, hoje)
-    texto = relatorio(revisar, ciencia, falhas, novo, {k: f.nome for k, f in fs.items()})
+    nomes = {k: f.nome for k, f in fs.items()}
+    texto = relatorio(revisar, ciencia, falhas, novo, nomes)
     print(f"\n{len(revisar)} para revisar, {len(ciencia)} para ciência, {len(falhas)} fontes com falha, "
           f"{len(novo['pendentes'])} guardados\n\n{texto}")
     if not args.simular_desde:
         args.estado.write_text(json.dumps(novo, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     if args.relatorio:
-        args.relatorio.write_text(texto, encoding="utf-8")
+        args.relatorio.write_text(relatorio(revisar, ciencia, falhas, novo, nomes, LIMITE_ISSUE), encoding="utf-8")
     if os.environ.get("GITHUB_OUTPUT"):
         titulo = (f"Normas: {len(revisar)} para revisar" if revisar else
                   "Normas: fonte sem leitura" if falhas else f"Normas: {len(ciencia)} para ciência")

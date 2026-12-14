@@ -92,6 +92,7 @@ def test_tela_com_xml_exige_regime_dos_pj():
     at.file_uploader[0].set_value([("n1.xml", xml, "text/xml")]).run()
     assert not at.exception
     assert any("Informe o regime" in w.value for w in at.warning)
+    assert any("Informe a **folha" in w.value for w in at.warning)
     # C12: regime ainda não informado aparece como célula vazia na tabela, não escrito "None".
     editor = at.dataframe[0].proto
     assert editor.HasField("placeholder") and editor.placeholder == ""
@@ -111,6 +112,9 @@ def test_csv_invalido_nao_deixa_o_resultado_anterior_na_tela():
     at.radio[0].set_value("CSV").run()
     valido = (Path(APP).parent / "dados" / "exemplos" / "perfis" / "contador.csv").read_bytes()
     at.file_uploader[0].set_value(("valido.csv", valido, "text/csv")).run()
+    # A folha fictícia do exemplo não vale para o arquivo do visitante: sem ela não há veredito.
+    assert not at.metric and any("Informe a **folha" in w.value for w in at.warning)
+    at.number_input(key="folha").set_value(90_000.0).run()
     assert "Preço a manter" in [m.label for m in at.metric]
     at.file_uploader[0].set_value(("ruim.csv", b"cliente;valor_12m;tomador\nA;abc;regular\n", "text/csv")).run()
     assert not at.exception, at.exception
@@ -123,7 +127,7 @@ def test_tela_muda_parametros_sem_erro():
     at = _app().run()
     _botao(at, "Recarregar perfil").click().run()
     next(s for s in at.slider if s.label.startswith("Quanto do seu preço")).set_value(50).run()
-    at.number_input[0].set_value(0.0).run()   # folha 0 -> Anexo V, ainda dentro do escopo
+    at.number_input(key="folha").set_value(0.0).run()   # folha 0 -> Anexo V, ainda dentro do escopo
     assert not at.exception
 
 
@@ -143,9 +147,45 @@ def test_conferencia_gravada_bate_com_o_modulo_das_atual():
     assert ler_conferencia(Path("/nao/existe.json")) is None and caso_conferido(None, das) is None
 
 
-def test_aviso_de_prazo_em_2027():
+def test_segundo_arquivo_do_visitante_mantem_a_folha_informada():
     at = _app().run()
-    if dt.date.today() <= dt.date(2026, 12, 20):
+    at.radio[0].set_value("CSV").run()
+    csv = b"cliente;valor_12m;tomador\nA;200000;regular\n"
+    at.file_uploader[0].set_value(("a.csv", csv, "text/csv")).run()
+    at.number_input(key="folha").set_value(61_000.0).run()
+    at.file_uploader[0].set_value(("b.csv", csv.replace(b"200000", b"210000"), "text/csv")).run()
+    assert not at.exception and at.number_input(key="folha").value == 61_000 and at.metric
+
+
+def test_prazo_usa_o_dia_de_brasilia_e_nao_o_do_servidor(monkeypatch):
+    from raio_x import painel
+
+    class Relogio(dt.datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return dt.datetime(2026, 12, 21, 0, 30, tzinfo=dt.timezone.utc).astimezone(tz)
+    monkeypatch.setattr(painel.dt, "datetime", Relogio)
+    assert painel.hoje_brasilia() == dt.date(2026, 12, 20)
+
+
+def test_janela_seguinte_muda_com_a_data():
+    from raio_x.painel import proxima_janela
+    assert "é em março de 2027" in proxima_janela(dt.date(2027, 3, 31))
+    assert "encerrou em março" in proxima_janela(dt.date(2027, 4, 10))
+    assert "já encerraram" in proxima_janela(dt.date(2027, 6, 1))
+
+
+@pytest.mark.parametrize("minimo,atual", [("0.9871", "0.9874"), ("0.9878", "0.9876"), ("0.5", "0.5"), ("0.988", "0.767")])
+def test_minimo_e_atual_exibidos_contam_a_mesma_historia_do_veredito(minimo, atual):
+    from raio_x.painel import pct_par
+    m, a = (D(x.rstrip("%").replace(",", ".")) for x in pct_par(D(minimo), D(atual)))
+    assert (a >= m) == (D(atual) >= D(minimo))
+
+
+def test_aviso_de_prazo_em_2027():
+    from raio_x.painel import hoje_brasilia
+    at = _app().run()
+    if hoje_brasilia() <= dt.date(2026, 12, 20):
         assert any("ainda dá para cancelar" in w.value for w in at.warning)
     else:
         assert not any("ainda dá para cancelar" in w.value for w in at.warning)
@@ -253,7 +293,8 @@ def test_upload_xml_com_sugestao_de_cnpj_na_tela(monkeypatch):
     at.checkbox(key="usar_cnpj").set_value(True).run()
     at.file_uploader[0].set_value([("n1.xml", xml_bytes, "text/xml")]).run()
     assert not at.exception, at.exception
-    # Com todos os PJs pré-classificados, a tela calcula direto sem travar no aviso de campo faltando.
+    # Com todos os PJs pré-classificados, só falta a folha.
+    at.number_input(key="folha").set_value(50_000.0).run()
     assert "Preço a manter" in [m.label for m in at.metric]
     assert not any("Informe o regime" in w.value for w in at.warning)
 
