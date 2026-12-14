@@ -10,8 +10,21 @@
     "III": {
       "fonte": {
         "url": "https://legis.senado.leg.br/norma/40180341/publicacao/40181117",
-        "lido_em": "2026-11-18",
+        "lido_em": "2026-12-14",
         "sha256": "3db345ee36349cfe11f8cfcd3e32a22a1cbdd35976d4d735d97bda5d56b6b87f"
+      },
+      "alteracao": {
+        "norma": "LC 227/2026, Anexo XX",
+        "url": "https://www2.camara.leg.br/legin/fed/leicom/2026/leicomplementar-227-13-janeiro-2026-798657-normaatualizada-pl.docx",
+        "lido_em": "2026-12-14",
+        "sha256": "98493515558d2b3ed434c436c6dd32f164e18b70d3f49e9cfb068ed12185f861",
+        "periodos": [
+          "2027-2028",
+          "2029",
+          "2030",
+          "2031",
+          "2032"
+        ]
       },
       "aliquotas": {
         "2027-2028": [
@@ -115,7 +128,7 @@
             "faixa": 3,
             "IRPJ": "4.00",
             "CSLL": "3.50",
-            "CBS": "16.42",
+            "CBS": "16.41",
             "CPP": "43.40",
             "ISS": "32.50",
             "IBS": "0.19"
@@ -124,7 +137,7 @@
             "faixa": 4,
             "IRPJ": "4.00",
             "CSLL": "3.50",
-            "CBS": "16.42",
+            "CBS": "16.41",
             "CPP": "43.40",
             "ISS": "32.50",
             "IBS": "0.19"
@@ -429,65 +442,62 @@
         "2029": {
           "limiar_aliquota_efetiva": "14.92537",
           "proporcional": {
-            "IRPJ": "6.02",
-            "CSLL": "5.26",
-            "CBS": "23.46",
-            "CPP": "65.26"
+            "IRPJ": "5.73",
+            "CSLL": "5.01",
+            "CBS": "22.33",
+            "CPP": "62.13",
+            "IBS": "4.8"
           },
           "fixo": {
-            "ISS": "4.5",
-            "IBS": "0.5"
+            "ISS": "4.5"
           }
         },
         "2030": {
           "limiar_aliquota_efetiva": "14.92537",
           "proporcional": {
-            "IRPJ": "6.02",
-            "CSLL": "5.26",
-            "CBS": "23.46",
-            "CPP": "65.26"
+            "IRPJ": "5.46",
+            "CSLL": "4.78",
+            "CBS": "21.31",
+            "CPP": "59.29",
+            "IBS": "9.15"
           },
           "fixo": {
-            "ISS": "4.0",
-            "IBS": "1.0"
+            "ISS": "4"
           }
         },
         "2031": {
           "limiar_aliquota_efetiva": "14.92537",
           "proporcional": {
-            "IRPJ": "6.02",
-            "CSLL": "5.26",
-            "CBS": "23.46",
-            "CPP": "65.26"
+            "IRPJ": "5.23",
+            "CSLL": "4.57",
+            "CBS": "20.38",
+            "CPP": "56.69",
+            "IBS": "13.13"
           },
           "fixo": {
-            "ISS": "3.5",
-            "IBS": "1.5"
+            "ISS": "3.5"
           }
         },
         "2032": {
           "limiar_aliquota_efetiva": "14.92537",
           "proporcional": {
-            "IRPJ": "6.02",
-            "CSLL": "5.26",
-            "CBS": "23.46",
-            "CPP": "65.26"
+            "IRPJ": "5.01",
+            "CSLL": "4.38",
+            "CBS": "19.52",
+            "CPP": "54.32",
+            "IBS": "16.77"
           },
           "fixo": {
-            "ISS": "3.0",
-            "IBS": "2.0"
+            "ISS": "3"
           }
         }
       },
-      "avisos": [
-        "Anexo III 2027-2028 faixa 3: soma 100.01 (arredondamento do texto)",
-        "Anexo III 2027-2028 faixa 4: soma 100.01 (arredondamento do texto)"
-      ]
+      "avisos": []
     },
     "V": {
       "fonte": {
         "url": "https://legis.senado.leg.br/norma/40180341/publicacao/40181129",
-        "lido_em": "2026-11-18",
+        "lido_em": "2026-12-14",
         "sha256": "0c48197ae685a8815c31f181ff79f759bbe71e2ddfe1a1cd5ba9d3a59e779a56"
       },
       "aliquotas": {

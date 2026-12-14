@@ -1,11 +1,15 @@
 """Gera dados/anexos_simples.json a partir do texto oficial dos Anexos III e V.
 
-Fonte: Anexos XX e XXII da LC 214/2025 (redação nova dos Anexos III e V da LC 123),
-cópia do Senado. Extração por regex, sem LLM (regra 3 do AGENTS.md).
+Fontes, na ordem de aplicação:
+1. Anexos XX e XXII da LC 214/2025 (redação nova dos Anexos III e V da LC 123), cópia do Senado. É a
+   publicação original: não mostra alteração posterior.
+2. LC 227/2026, que alterou o Anexo XX (Anexo III): DOCX atualizado da Câmara. Substitui a partilha e o teto
+   do ISS dos períodos que traz; o que a lei deixou pontilhado continua da fonte 1.
+Extração por regex, sem LLM (regra 3 do AGENTS.md).
 Premissas: P14 (Anexo III 2027-28), P16 (teto do ISS), P18 (6 tabelas x 6 faixas, soma 100%).
 
 Uso: python scripts/gerar_anexos.py [--html-dir DIR]
-  Sem --html-dir, baixa os HTMLs com curl (-A "Mozilla/5.0").
+  Sem --html-dir, baixa as fontes com curl (-A "Mozilla/5.0"). Com ele, lê III.html, V.html e III_alteracao.docx.
 """
 from __future__ import annotations
 
@@ -13,10 +17,12 @@ import argparse
 import datetime as dt
 import hashlib
 import html
+import io
 import json
 import re
 import subprocess
 import sys
+import zipfile
 from decimal import Decimal
 from pathlib import Path
 
@@ -24,16 +30,25 @@ FONTES = {
     "III": "https://legis.senado.leg.br/norma/40180341/publicacao/40181117",
     "V": "https://legis.senado.leg.br/norma/40180341/publicacao/40181129",
 }
+# LC 227/2026, Anexo XX: nova redação da partilha e do teto do ISS do Anexo III (P14, P16, P18).
+ALTERACOES = {
+    "III": {"norma": "LC 227/2026, Anexo XX",
+            "url": "https://www2.camara.leg.br/legin/fed/leicom/2026/"
+                   "leicomplementar-227-13-janeiro-2026-798657-normaatualizada-pl.docx"},
+}
 PERIODOS = ["2027-2028", "2029", "2030", "2031", "2032", "2033"]
 VIGENCIAS_ALIQ = ["2027-2028", "2029+"]
 TOL = Decimal("0.01")
-# Exceções aceitas no gate: arredondamento do próprio texto (P18).
-EXCECOES_CONHECIDAS = {("III", "2027-2028", 3), ("III", "2027-2028", 4)}
+# Exceções aceitas no gate: arredondamento do próprio texto (P18). A LC 227/2026 corrigiu as duas que havia.
+EXCECOES_CONHECIDAS: set[tuple[str, str, int]] = set()
 # 6ª faixa: o texto traz só 4 valores; ISS e IBS saem do DAS acima de R$ 3,6 mi (P18).
 COLUNAS_6A_FAIXA = ["IRPJ", "CSLL", "CBS", "CPP"]
 # Nota (*) do teto do ISS: existe só no Anexo III, de 2027-28 a 2032 (P16). Lista fechada:
 # tabela ausente ou a mais falha o gate.
 TETOS_ESPERADOS = {"III": set(PERIODOS[:-1]), "V": set()}
+# ISS máximo por período (P16): cai 10% ao ano de 2029 a 2032, junto com o ISS.
+ISS_MAXIMO = {"2027-2028": Decimal("5"), "2029": Decimal("4.5"), "2030": Decimal("4"),
+              "2031": Decimal("3.5"), "2032": Decimal("3")}
 
 SAIDA = Path(__file__).resolve().parent.parent / "dados" / "anexos_simples.json"
 
@@ -46,6 +61,21 @@ def baixar(url: str) -> bytes:
     return subprocess.run(
         ["curl", "-sSfL", "-A", "Mozilla/5.0", url], check=True, capture_output=True
     ).stdout
+
+
+def texto_docx(bruto: bytes) -> str:
+    """Texto do corpo do DOCX, com um espaço entre parágrafos, células e tabulações."""
+    xml = zipfile.ZipFile(io.BytesIO(bruto)).read("word/document.xml").decode("utf-8")
+    xml = re.sub(r"</w:p>|<w:tab/>|<w:br/>", " ", xml)
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", xml)))
+
+
+def recorte_anexo_iii(texto: str) -> str:
+    """Só o Anexo XX (Anexo III) da LC 227: o documento traz outros anexos com tabelas parecidas."""
+    ini, fim = texto.find("ANEXO XX "), texto.find("ANEXO XXI ")
+    if ini < 0 or fim <= ini or "'ANEXO III" not in texto[ini:ini + 200]:
+        raise GateError("LC 227/2026: Anexo XX (Anexo III) não encontrado no DOCX")
+    return texto[ini:fim]
 
 
 def texto_limpo(bruto: bytes) -> str:
@@ -80,7 +110,7 @@ RE_CAB_PART = re.compile(r"Faixas Percentual de Repartição dos Tributos ((?:[A
 RE_LINHA_PART = re.compile(r"(\d)ª Faixa ((?:\d+,\d+% (?:\(\*\) )?)+)")
 RE_TETO = re.compile(
     r"quando a alíquota efetiva for superior a (\d+,\d+)%.*?com alíquota efetiva superior a [\d,]+% "
-    r"((?:(?:\(Alíquota efetiva - 5%\) x \d+,\d+%|Percentual de ISS fixo em \d+,?\d*%) ?)+)"
+    r"((?:(?:\(Alíquota efetiva - \d+,?\d*%\) x \d+,\d+%|Percentual de ISS fixo em \d+,?\d*%) ?)+)"
 )
 
 
@@ -130,14 +160,15 @@ def extrair_partilhas(texto: str) -> dict:
 
 
 def extrair_tetos(texto: str) -> dict:
-    """Repartição da 5ª faixa com ISS no teto de 5% (nota (*), P16)."""
+    """Repartição da 5ª faixa com ISS no teto (nota (*), P16)."""
     tetos = {}
     for m in RE_TETO.finditer(texto):
         periodo = periodo_antes(texto, m.start())
-        itens = re.findall(r"\(Alíquota efetiva - 5%\) x (\d+,\d+)%|Percentual de ISS fixo em (\d+,?\d*)%", m.group(2))
+        itens = re.findall(r"\(Alíquota efetiva - (\d+,?\d*)%\) x (\d+,\d+)%|Percentual de ISS fixo em (\d+,?\d*)%",
+                           m.group(2))
         tetos[periodo] = {"limiar_aliquota_efetiva": str(dec(m.group(1))), "itens": [
-            {"tipo": "proporcional", "percentual": str(dec(p))} if p else
-            {"tipo": "fixo", "aliquota": str(dec(f))} for p, f in itens]}
+            {"tipo": "proporcional", "percentual": str(dec(p)), "desconto": str(dec(d))} if p else
+            {"tipo": "fixo", "aliquota": str(dec(f))} for d, p, f in itens]}
     return tetos
 
 
@@ -154,8 +185,11 @@ def montar_teto(anexo: str, periodo: str, teto: dict, colunas: list[str]) -> dic
     soma = sum(Decimal(v) for v in prop.values())
     if abs(soma - 100) > TOL:
         raise GateError(f"{anexo} {periodo}: teto proporcional soma {soma}")
-    if sum(Decimal(v) for v in fixo.values()) != 5:
-        raise GateError(f"{anexo} {periodo}: parcelas fixas do teto não somam 5%")
+    if {c: Decimal(v) for c, v in fixo.items()} != {"ISS": ISS_MAXIMO[periodo]}:
+        raise GateError(f"{anexo} {periodo}: parcela fixa do teto {fixo}, esperado ISS {ISS_MAXIMO[periodo]}%")
+    # O texto desconta da alíquota efetiva exatamente o ISS fixo; das.py depende disso.
+    if any(Decimal(i["desconto"]) != ISS_MAXIMO[periodo] for i in teto["itens"] if i["tipo"] == "proporcional"):
+        raise GateError(f"{anexo} {periodo}: desconto da alíquota efetiva diferente do ISS fixo")
     return {"limiar_aliquota_efetiva": teto["limiar_aliquota_efetiva"], "proporcional": prop, "fixo": fixo}
 
 
@@ -191,6 +225,18 @@ def gerar(html_dir: Path | None) -> dict:
         bruto = (html_dir / f"{anexo}.html").read_bytes() if html_dir else baixar(url)
         texto = texto_limpo(bruto)
         aliq, part, tetos = extrair_aliquotas(texto), extrair_partilhas(texto), extrair_tetos(texto)
+        alteracao = None
+        if anexo in ALTERACOES:
+            alt = ALTERACOES[anexo]
+            bruto_alt = (html_dir / f"{anexo}_alteracao.docx").read_bytes() if html_dir else baixar(alt["url"])
+            texto_alt = recorte_anexo_iii(texto_docx(bruto_alt))
+            part_alt, tetos_alt = extrair_partilhas(texto_alt), extrair_tetos(texto_alt)
+            if set(tetos_alt) != TETOS_ESPERADOS[anexo] or not set(tetos_alt) <= set(part_alt):
+                raise GateError(f"Anexo {anexo}: {alt['norma']} com períodos inesperados "
+                                f"(partilha {sorted(part_alt)}, teto {sorted(tetos_alt)})")
+            part, tetos = {**part, **part_alt}, {**tetos, **tetos_alt}
+            alteracao = {**alt, "lido_em": hoje, "sha256": hashlib.sha256(bruto_alt).hexdigest(),
+                         "periodos": sorted(part_alt)}
         avisos = gate(anexo, aliq, part)
         if set(tetos) != TETOS_ESPERADOS[anexo]:
             raise GateError(f"Anexo {anexo}: tabelas de teto do ISS {sorted(tetos)}, "
@@ -199,6 +245,7 @@ def gerar(html_dir: Path | None) -> dict:
         colunas = re.findall(r"[A-Z]{3,4}", cab.group(1))
         saida["anexos"][anexo] = {
             "fonte": {"url": url, "lido_em": hoje, "sha256": hashlib.sha256(bruto).hexdigest()},
+            **({"alteracao": alteracao} if alteracao else {}),
             "aliquotas": aliq,
             "partilha": part,
             "teto_iss_5a_faixa": {p: montar_teto(anexo, p, t, colunas) for p, t in tetos.items()},

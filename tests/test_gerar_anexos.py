@@ -44,9 +44,18 @@ def test_gate_falha_com_soma_errada():
         gate("III", aliq, part)
 
 
-def test_gate_aceita_so_excecao_conhecida():
+def test_anexo_iii_usa_a_redacao_da_lc_227():
+    """Até 14/12/2026 o JSON vinha da publicação original da LC 214, sem a alteração de janeiro de 2026."""
+    a = carregar_anexos()["anexos"]["III"]
+    assert "LC 227/2026" in a["alteracao"]["norma"] and len(a["alteracao"]["sha256"]) == 64
+    assert [D(l["CBS"]) for l in a["partilha"]["2027-2028"]][2:4] == [D("16.41"), D("16.41")]
+    assert a["teto_iss_5a_faixa"]["2029"]["fixo"] == {"ISS": "4.5"}
+    assert D(a["teto_iss_5a_faixa"]["2029"]["proporcional"]["IBS"]) == D("4.8")
+
+
+def test_gate_nao_aceita_arredondamento_novo():
     aliq, part = _json_strs()
-    assert len(gate("III", aliq, part)) == 2
+    assert gate("III", aliq, part) == []
     part = copy.deepcopy(part); part["2029"][0]["CBS"] = "15.61"
     with pytest.raises(GateError):
         gate("III", aliq, part)

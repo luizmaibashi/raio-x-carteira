@@ -1,5 +1,5 @@
 """Testes mínimos do DESENHO_MODULO_DAS.md. Casos de referência calculados à mão
-a partir das tabelas dos Anexos III e V (LC 214/2025, Anexos XX e XXII; P14, P16, P18)."""
+a partir das tabelas dos Anexos III e V (LC 214/2025, Anexos XX e XXII, com a LC 227/2026; P14, P16, P18)."""
 from decimal import Decimal as D
 
 import pytest
@@ -33,8 +33,8 @@ def test_fronteira_180_mil():
 def test_teto_iss_soma_da_partilha_e_a_efetiva(ano):
     r = calcular(3_600_000, 1_200_000, ano)
     assert r.teto_iss_aplicado
-    assert r.partilha["ISS"] + (r.partilha["IBS"] if ano > 2028 else 0) <= D(5)
-    assert abs(sum(r.partilha.values()) - r.aliquota_efetiva) < D("0.001")
+    assert r.partilha["ISS"] == {2027: D(5), 2029: D("4.5"), 2030: D(4), 2031: D("3.5"), 2032: D(3)}[ano]
+    assert abs(sum(r.partilha.values()) - r.aliquota_efetiva) < D("0.002")   # 2030 soma 99,99% no texto da lei
 
 
 def test_linha_do_tempo_ibs_sobe_iss_cai():
@@ -65,11 +65,11 @@ CASOS = [
     (300_000, 90_000, 2027, "III", 2, "8.08", {"CBS": "1.366328", "IBS": "0.015352"}),
     (300_000, 30_000, 2027, "V", 2, "16.5", {"CBS": "2.7984", "IBS": "0.03135"}),
     (3_600_000, 1_200_000, 2027, "III", 5, "17.51", {"ISS": "5", "IBS": "0.032526", "CBS": "2.90232"}),
-    (3_600_000, 1_200_000, 2029, "III", 5, "17.51", {"ISS": "4.5", "IBS": "0.5", "CBS": "2.934846"}),
+    (3_600_000, 1_200_000, 2029, "III", 5, "17.51", {"ISS": "4.5", "IBS": "0.62448", "CBS": "2.905133"}),
     (3_600_000, 1_200_000, 2033, "III", 5, "17.51", {"IBS": "5.86585"}),
     (2_000_000, 600_000, 2027, "III", 5, "14.718", {"ISS": "4.93053"}),
     (500_000, 0, 2033, "V", 3, "17.52", {"IBS": "3.3288"}),
-    (1_000_000, 300_000, 2027, "III", 4, "12.436", {"CBS": "2.0419912"}),
+    (1_000_000, 300_000, 2027, "III", 4, "12.436", {"CBS": "2.0407476"}),
     (1_000_000, 100_000, 2030, "V", 4, "18.79", {"IBS": "0.78918", "ISS": "3.15672"}),
 ]
 

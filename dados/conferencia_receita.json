@@ -2,7 +2,7 @@
   "fonte": "calculadora-rtc-simples-nacional da Receita Federal (github.com/ReceitaFederal), rodando localmente",
   "endpoint": "POST /api/calculadora/observabilidade/simples-nacional",
   "url_usada": "http://localhost:8082/api",
-  "gravado_em": "2026-11-18T09:47:53-03:00",
+  "gravado_em": "2026-12-14T16:31:18-03:00",
   "casos": [
     {
       "rbt12": 300000,
@@ -266,12 +266,12 @@
       "ano": 2027,
       "anexo": "III",
       "faixa": 4,
-      "p_cbs_sn": "2.042",
+      "p_cbs_sn": "2.0407",
       "p_ibs_sn": "0.0236",
       "base": "10000.00",
-      "motor_v_cbs_sn": "204.20",
+      "motor_v_cbs_sn": "204.07",
       "motor_v_ibs_sn": "2.36",
-      "proprio_v_cbs_sn": "204.20",
+      "proprio_v_cbs_sn": "204.07",
       "proprio_v_ibs_sn": "2.36",
       "confere": true,
       "divergencias": []

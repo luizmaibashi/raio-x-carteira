@@ -113,10 +113,11 @@ def calcular(rbt12, folha12, ano: int, dados: dict | None = None) -> ResultadoDA
     teto = tab.get("teto_iss_5a_faixa", {}).get(periodo)
     premissas = ["P12", "P14", "P15", "P18"]
     if teto and f["faixa"] == 5 and a > _d(teto["limiar_aliquota_efetiva"]):
-        # P16: ISS limitado a 5%; (a - 5%) repartido entre os demais pela tabela da nota (*).
-        # A partir de 2029 o texto fixa ISS + IBS = 5% (ex.: 4,5% + 0,5% em 2029).
+        # P16: ISS limitado a 5% em 2027-28 e a 4,5/4/3,5/3% de 2029 a 2032 (LC 227/2026); o que sobra
+        # da alíquota efetiva é repartido entre os demais, IBS incluído, pela tabela da nota (*).
         partilha = {t: _d(v) for t, v in teto["fixo"].items()}
-        partilha.update({t: (a - 5) * _d(p) / CEM for t, p in teto["proporcional"].items()})
+        resto = a - sum(partilha.values())
+        partilha.update({t: resto * _d(p) / CEM for t, p in teto["proporcional"].items()})
         aplicado = True
         premissas.append("P16")
     else:
