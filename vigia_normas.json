@@ -904,6 +904,14 @@
     "ato-155141",
     "ato-155151",
     "ato-155173",
+    "ato-155211",
+    "ato-155212",
+    "ato-155213",
+    "ato-155223",
+    "ato-155225",
+    "ato-155226",
+    "ato-155227",
+    "ato-155228",
     "ato-37841",
     "ato-86523",
     "ato-89204",
@@ -977,6 +985,70 @@
    "https://normasinternet2.receita.fazenda.gov.br/#/consulta/externa/155173",
    "ciencia",
    "P04, P05"
+  ],
+  [
+   "ato-155228",
+   "2026-12-18",
+   "Ato Declaratório Interpretativo RFB nº 9/2026: Dispõe sobre a manutenção da eficácia de atos declaratórios executivos de habilitação e coabilitação e das autorizações para aquisição de veículos nas hipóteses que especifica, para fins de fruição dos benefícios fiscais e regimes especiais de tributação disciplinados pela legislação da Contribuição sobre Bens e Serviços e do Imposto Seletivo.",
+   "https://normasinternet2.receita.fazenda.gov.br/#/consulta/externa/155228",
+   "ciencia",
+   ""
+  ],
+  [
+   "ato-155225",
+   "2026-12-17",
+   "Portaria Conjunta MF/CGIBS nº 17/2026: Define e divulga os percentuais aplicáveis, no ano de 2027, para cálculo do crédito presumido da Contribuição Social sobre Bens e Serviços - CBS e do Imposto sobre Bens e Serviços - IBS, nas aquisições de bens e serviços de produtor rural ou de produtor rural integrado, não contribuintes.",
+   "https://normasinternet2.receita.fazenda.gov.br/#/consulta/externa/155225",
+   "ciencia",
+   "P04, P05"
+  ],
+  [
+   "ato-155226",
+   "2026-12-17",
+   "Portaria Conjunta MF/CGIBS nº 16/2026: Define e divulga os percentuais aplicáveis no ano de 2027 para cálculo do crédito presumido da Contribuição Social sobre Bens e Serviços - CBS e do Imposto sobre Bens e Serviços - IBS nas aquisições de serviço de transporte de carga de transportador autônomo pessoa física não contribuinte ou inscrito como microempreendedor individual - MEI.",
+   "https://normasinternet2.receita.fazenda.gov.br/#/consulta/externa/155226",
+   "ciencia",
+   "P04, P05"
+  ],
+  [
+   "ato-155227",
+   "2026-12-17",
+   "Portaria MF nº 3709/2026: Aprova o Regimento Interno da Secretaria Especial da Receita Federal do Brasil do Ministério da Fazenda.",
+   "https://normasinternet2.receita.fazenda.gov.br/#/consulta/externa/155227",
+   "ciencia",
+   ""
+  ],
+  [
+   "ato-155213",
+   "2026-12-17",
+   "Ato Conjunto RFB/CGIBS nº 18/2026: Dispõe sobre a autorização para transferência de propriedade de bens importados ou adquiridos no mercado interno ao amparo do Regime Tributário para Incentivo à Modernização e à Ampliação da Estrutura Portuária - Reporto, antes de decorrido o prazo de cinco anos da ocorrência dos respectivos fatos geradores, de que tratam os arts. 186, § 3º, do Decreto nº 12.955, de 29 de abril de 2026, e da Resolução CGIBS nº 6, de 30 de abril de 2026.",
+   "https://normasinternet2.receita.fazenda.gov.br/#/consulta/externa/155213",
+   "ciencia",
+   ""
+  ],
+  [
+   "ato-155212",
+   "2026-12-17",
+   "Ato Conjunto RFB/CGIBS nº 17/2026: Dispõe sobre a dispensa de habilitação de que tratam os arts. 161, § 19, inciso II, do Decreto nº 12.955, de 29 de abril de 2026, e da Resolução CGIBS nº 6, de 30 de abril de 2026, para fins de fruição da suspensão do pagamento da Contribuição Social sobre Bens e Serviços - CBS e do Imposto sobre Bens e Serviços - IBS no regime aduaneiro especial de drawback, na modalidade de suspensão.",
+   "https://normasinternet2.receita.fazenda.gov.br/#/consulta/externa/155212",
+   "ciencia",
+   ""
+  ],
+  [
+   "ato-155211",
+   "2026-12-17",
+   "Ato Conjunto RFB/CGIBS nº 16/2026: Disciplina a justificação do retorno de bens materiais ao País nas hipóteses que especifica e estabelece prazo máximo para o retorno dos bens enviados ao exterior em consignação e não vendidos no prazo autorizado, para fins de não incidência da Contribuição Social sobre Bens e Serviços - CBS e do Imposto sobre Bens e Serviços - IBS.",
+   "https://normasinternet2.receita.fazenda.gov.br/#/consulta/externa/155211",
+   "ciencia",
+   ""
+  ],
+  [
+   "ato-155223",
+   "2026-12-17",
+   "Ato Técnico Conjunto Sufis/CGIBS nº 16/2026: Dispõe sobre a aprovação, pela Secretaria Especial da Receita Federal do Brasil - RFB e pelo Comitê Gestor do Imposto sobre Bens e Serviços - CGIBS, da documentação técnica da Nota Fiscal Eletrônica - NFe, modelo 55, e da Nota Fiscal de Consumidor Eletrônica - NFC-e, modelo 65.",
+   "https://normasinternet2.receita.fazenda.gov.br/#/consulta/externa/155223",
+   "ciencia",
+   ""
   ]
  ]
 }
