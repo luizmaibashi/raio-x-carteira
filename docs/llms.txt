@@ -12,7 +12,7 @@
 
 ## Exemplo
 
-Designer com R$ 300 mil por ano: recolher por fora custaria R$ 5.026,00 por ano; a conta vira mantendo 55% do preço. Prazo para cancelar a opção do 1º semestre de 2027: 20/12/2026.
+Designer com R$ 300 mil por ano: recolher por fora custaria R$ 5.026,00 por ano; a conta vira mantendo 55% do preço. O cancelamento da opção do 1º semestre de 2027 encerrou em 20/12/2026. Para o 2º semestre de 2027, a opção é em março de 2027, com cancelamento em maio.
 
 ## Confiança
 
