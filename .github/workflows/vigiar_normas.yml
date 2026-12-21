@@ -1,10 +1,11 @@
-# Todo dia compara as fontes oficiais da reforma com o que já foi visto e abre uma issue quando aparece norma nova.
+# Sob comando manual, compara as fontes oficiais da reforma com o que já foi visto e abre uma issue quando aparece norma nova.
 # O estado fica no branch vigia-estado: commit diário no main faria a demo do Streamlit reiniciar à toa.
 name: Vigiar normas
 
 on:
-  schedule:
-    - cron: "23 11 * * *"   # 8h23 em Brasília
+  # Agendamento desligado em 21/12/2026: o vigia diário roda no repositório do produto. Para religar, descomente:
+  # schedule:
+  #   - cron: "23 11 * * *"   # 8h23 em Brasília
   workflow_dispatch:
 
 permissions:

@@ -132,7 +132,7 @@ Os testes de integração com as calculadoras da Receita (portas 8080 e 8082) s�
 
 ## Vigia de normas
 
-A regra tributária muda durante a transição, e premissa velha dá número errado com cara de certo. [`scripts/vigiar_normas.py`](scripts/vigiar_normas.py) roda uma vez por dia no GitHub Actions, compara o que Senado, Receita, CGSN e Comitê Gestor do IBS publicaram com o que já foi visto e abre uma issue com as premissas que podem ter sido afetadas. Ele não usa IA e não altera cálculo: a decisão é de uma pessoa. Fonte que não responde, ou que muda de formato, vira aviso.
+A regra tributária muda durante a transição, e premissa velha dá número errado com cara de certo. [`scripts/vigiar_normas.py`](scripts/vigiar_normas.py) roda no GitHub Actions sob comando manual (o agendamento diário foi desligado em 21/12/2026), compara o que Senado, Receita, CGSN e Comitê Gestor do IBS publicaram com o que já foi visto e abre uma issue com as premissas que podem ter sido afetadas. Ele não usa IA e não altera cálculo: a decisão é de uma pessoa. Fonte que não responde, ou que muda de formato, vira aviso.
 
 Para ver o que ele teria acusado desde uma data, sem gravar nada: `python scripts/vigiar_normas.py --simular-desde 2026-11-18`. Fica de fora o que essas fontes não listam, como atos de estados e municípios.
 
