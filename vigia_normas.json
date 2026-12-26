@@ -108,15 +108,15 @@
    ]
   },
   "senado_rsf": {
-   "falhas": 0,
-   "erro": null,
+   "falhas": 1,
+   "erro": "URLError: <urlopen error timed out>",
    "vistos": [
     "norma-44612226"
    ]
   },
   "senado_lcp": {
-   "falhas": 0,
-   "erro": null,
+   "falhas": 1,
+   "erro": "URLError: <urlopen error timed out>",
    "vistos": [
     "norma-40180341",
     "norma-41168553",
@@ -126,8 +126,8 @@
    ]
   },
   "lc214": {
-   "falhas": 0,
-   "erro": null,
+   "falhas": 1,
+   "erro": "URLError: <urlopen error timed out>",
    "vistos": [
     "LC 214|Anexo 11|Mensagem de Veto Parcial nº 88 de 16/01/2025",
     "LC 214|Anexo 14|Lei Complementar nº 227 de 13/01/2026",
@@ -450,8 +450,8 @@
    ]
   },
   "lc123": {
-   "falhas": 0,
-   "erro": null,
+   "falhas": 1,
+   "erro": "URLError: <urlopen error timed out>",
    "vistos": [
     "LC 123|Anexo 1|Lei Complementar nº 128 de 19/12/2008",
     "LC 123|Anexo 1|Lei Complementar nº 139 de 10/11/2011",
