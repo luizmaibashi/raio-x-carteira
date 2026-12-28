@@ -2,7 +2,7 @@
 
 **Para o prestador de serviço do Simples que vende para empresas: vale a pena recolher IBS/CBS por fora do DAS? A resposta sai cliente a cliente, e toda conta pode ser conferida.**
 
-Uma designer do Simples fatura R$ 300 mil por ano, quase tudo com empresas. Se em 2027 ela recolher IBS/CBS por fora, perde R$ 5.026,00 por ano, e quem já fez essa opção tem até 20/12/2026 para cancelar. O Raio-X mostra isso em segundos e diz quanto do preço ela precisaria manter para a conta virar.
+Uma designer do Simples fatura R$ 300 mil por ano, quase tudo com empresas. Se em 2027 ela recolher IBS/CBS por fora, perde R$ 5.026,00 por ano. A opção é semestral: a do 2º semestre de 2027 é feita em março de 2027. O Raio-X mostra isso em segundos e diz quanto do preço ela precisaria manter para a conta virar.
 
 Hack Brasil 2026 · trilha Pagamentos e finanças
 
@@ -37,7 +37,7 @@ Existing calculators compare tax regimes for the company as a whole. **Raio-X da
 
 ## O problema
 
-A partir de 2027, quem contrata um prestador do Simples Nacional só aproveita como crédito a parte de IBS/CBS que está dentro do DAS, uma fatia pequena. Para dar crédito cheio ao cliente, o prestador pode recolher IBS/CBS por fora, pelo regime regular, sem sair do Simples. Só que aí ele paga mais imposto. A opção é semestral, e quem já optou para o 1º semestre de 2027 pode cancelar até **20/12/2026**.
+A partir de 2027, quem contrata um prestador do Simples Nacional só aproveita como crédito a parte de IBS/CBS que está dentro do DAS, uma fatia pequena. Para dar crédito cheio ao cliente, o prestador pode recolher IBS/CBS por fora, pelo regime regular, sem sair do Simples. Só que aí ele paga mais imposto. A opção é semestral, e o cancelamento da opção do 1º semestre de 2027 encerrou em **20/12/2026**. Para o 2º semestre de 2027, a opção é em março, com cancelamento em maio de 2027.
 
 Se compensa ou não, depende de quem são os clientes: empresa do regime regular usa o crédito; empresa do Simples puro e pessoa física, não. Mais de 70% das empresas do Simples vendem para outras empresas, segundo o estudo *Raio-X do Simples Nacional em 2025*, do IBPT ([InfoMoney, 28/08/2025](https://www.infomoney.com.br/business/reforma-tributaria-expoe-fragilidades-do-simples-nacional-no-modelo-b2b-diz-estudo/)). As calculadoras que existem comparam regimes para a empresa inteira. O Raio-X olha **cada cliente**.
 
@@ -53,7 +53,7 @@ Três prestadores sintéticos, com respostas diferentes (2027, sem repassar nada
 
 Com a carteira na tela, o prestador consegue:
 
-- **Decidir antes do prazo.** O veredito diz em uma frase qual regime deixa mais dinheiro com ele em 2027 e quanto, e lembra que a opção já feita pode ser cancelada até 20/12/2026.
+- **Decidir antes do prazo.** O veredito diz em uma frase qual regime deixa mais dinheiro com ele em 2027 e quanto, e mostra o prazo da opção por recolher por fora conforme a data.
 - **Saber com quem negociar.** O gráfico cliente a cliente mostra quem rende e quem custa se ele recolher por fora: a indústria aproveita o crédito, a loja do Simples e a pessoa física não.
 - **Chegar à negociação com um número.** "Preço a manter" é quanto do preço de hoje ele precisa segurar para a troca compensar. O controle de preço mostra o resultado de 0% a 100%.
 - **Olhar além de 2027.** A linha do tempo vai até 2033, com a alíquota de 2028 em diante marcada como cenário.
